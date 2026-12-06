@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+def host = "btrain429.github.io"
+def appUrl = "https://" + host + "/"
+
+android {
+    namespace "io.github.btrain429.fitai"
+    compileSdk 34
+    defaultConfig {
+        applicationId "io.github.btrain429.fitai"
+        minSdk 21
+        targetSdk 34
+        versionCode (System.getenv("VERSION_CODE") ?: "1").toInteger()
+        versionName System.getenv("VERSION_NAME") ?: "1.0"
+        resValue "string", "appName", "Fit AI"
+        resValue "string", "launcherName", "Fit AI"
+        resValue "string", "hostName", host
+        resValue "string", "launchUrl", appUrl
+        resValue "string", "assetStatements",
+            '[{ \\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"], \\"target\\": {\\"namespace\\": \\"web\\", \\"site\\": \\"' + appUrl + '\\"}}]'
+        resValue "string", "shareTarget",
+            '{\\"action\\": \\"' + appUrl + '\\", \\"method\\": \\"GET\\", \\"params\\": {\\"title\\": \\"title\\", \\"text\\": \\"text\\", \\"url\\": \\"url\\"}}'
+        resValue "color", "colorPrimary", "#0F8A4F"
+        resValue "color", "navigationColor", "#FFFFFF"
+        resValue "color", "backgroundColor", "#FFFFFF"
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("KEYSTORE_FILE") ?: "release.jks")
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias "workouts"
+            keyPassword System.getenv("KEYSTORE_PASSWORD")
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

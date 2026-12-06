@@ -1,0 +1,893 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fit AI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f8a4f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, quiet: a phone app you thumb through
+   IDEA your saved reels, turned into a feed of workouts you can add with one tap
+   PICTURE each workout's reel clip, full screen in the feed
+   COLOUR white app chrome, black video stage, one green for actions
+   TYPE Inter, heavy for numbers and titles
+   LAYOUT one phone column (centred on a laptop) with a bottom tab bar: Feed, Search, Today */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0c);--ink:light-dark(#101211,#f2f4f3);--soft:light-dark(#6b726f,#9aa29e);--line:light-dark(#e6e9e7,#262a29);--fill:light-dark(#f3f5f4,#17191a);--go:light-dark(#0f8a4f,#22b26a);--goInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+.app{position:relative;height:100%;max-width:480px;margin:0 auto;display:grid;grid-template-rows:minmax(0,1fr) auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.view{overflow-y:auto;height:100%}
+.view[hidden]{display:none}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{min-height:60px;border:0;background:none;color:var(--soft);font:600 14px Inter,sans-serif;cursor:pointer;position:relative}
+nav button.on{color:var(--ink)}
+nav button.on::after{content:"";position:absolute;left:30%;right:30%;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--go)}
+nav .ct{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--go);color:#fff;font-size:12px;line-height:20px}
+/* feed */
+#feed{scroll-snap-type:y mandatory;background:#000}
+.post{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;color:#fff;overflow:hidden}
+.post video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(min-aspect-ratio:10/16){.post video{object-fit:contain}}
+.post .shade{position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.post .txt{position:absolute;left:16px;right:16px;bottom:16px}
+.post .by{font-size:13px;opacity:.85}
+.post h2{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:4px 0 6px;font-weight:800}
+.post .ex{font-size:14px;opacity:.9;margin:0 0 10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.add{min-height:56px;border:0;border-radius:16px;background:var(--go);color:#fff;font:700 17px Inter,sans-serif;cursor:pointer}
+.add.in{background:#fff;color:#101211}
+.info{min-height:56px;padding:0 18px;border-radius:16px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.25);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
+.swipe{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;font-size:13px;opacity:.75}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--bg);color:var(--ink);width:100%;max-width:480px;max-height:85%;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h3{font-size:24px;margin:0 0 2px;letter-spacing:-.01em}
+.sheet h4{font-size:15px;margin:16px 0 6px}
+.sheet p{margin:0 0 8px;font-size:15px}
+.close{float:right;width:44px;height:44px;border-radius:50%;border:0;background:var(--fill);color:var(--ink);font-size:20px;cursor:pointer}
+.rate{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:7px 10px;align-items:center;font-size:14px}
+.m{display:flex;gap:3px}.m i{flex:1;height:8px;border-radius:4px;background:var(--line)}.m i.f{background:var(--go)}
+.rate .v{color:var(--soft);font-size:13px}
+.good{border-left:3px solid var(--go);padding-left:10px;margin-top:12px!important}
+.exl{margin:0;padding-left:20px;font-size:15px}.exl li{margin-bottom:6px}.exl small{color:var(--soft);display:block}
+.soft{color:var(--soft)}
+a.src{color:var(--go);font-weight:600}
+/* search */
+.pad{padding:16px}
+.q{width:100%;font:17px Inter,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--fill);color:var(--ink)}
+.q:focus{outline:none;border-color:var(--go)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.res{font-size:14px;color:var(--soft);margin:8px 0}
+.item{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item video{width:78px;height:104px;object-fit:cover;border-radius:12px;background:#000}
+.item b{display:block;font-size:17px;line-height:1.2}
+.item .s{font-size:13px;color:var(--soft)}
+.item .sc{font-size:13px;font-weight:700;color:var(--go)}
+.item .sc.lo{color:var(--soft)}
+.plus{width:48px;height:48px;border-radius:50%;border:0;background:var(--go);color:#fff;font:600 24px Inter,sans-serif;cursor:pointer}
+.plus.in{background:var(--fill);color:var(--go)}
+.open{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+/* today */
+h1{font-size:30px;letter-spacing:-.02em;margin:0 0 2px;line-height:1.1}
+.wk{border:1px solid var(--line);border-radius:18px;margin-top:14px;overflow:hidden}
+.wk>header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--fill)}
+.wk>header b{font-size:17px}
+.rm{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--soft);font:500 14px Inter,sans-serif;cursor:pointer}
+.exr{padding:12px 14px;border-top:1px solid var(--line)}
+.exr .nm{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin-bottom:8px}
+.exr .nm span{color:var(--soft);font-weight:500;font-size:14px;white-space:nowrap}
+.setrow{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center;margin-bottom:8px}
+.setrow .n{font-size:13px;color:var(--soft);font-weight:600}
+.stp{position:relative;background:var(--fill);border-radius:14px;height:56px}
+.stp .ch{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-size:22px;color:var(--soft);pointer-events:none;opacity:.55}.stp .ch.l{left:10px}.stp .ch.r{right:10px}
+.setops{display:flex;gap:8px;margin:2px 0 4px}.setops button{flex:1;min-height:48px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}.setops .rmset{flex:0 0 auto;padding:0 14px;color:var(--soft);border-style:solid}
+.stp button{height:56px;border:0;background:none;color:var(--ink);font:500 26px/1 Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.stp .val{height:56px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;line-height:1.05;border-radius:14px;transition:background .15s}
+.stp .val.drag{background:color-mix(in srgb,var(--go) 18%,transparent)}
+.stp .val b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.stp .val small{font-size:11px;color:var(--soft)}
+.stp input{width:100%;font:800 22px Inter,sans-serif;text-align:center;border:2px solid var(--go);border-radius:10px;background:var(--bg);color:var(--ink);padding:6px 0}
+.ok{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--ink);font-size:22px;cursor:pointer}
+.ok.d{background:var(--go);border-color:var(--go);color:#fff}
+.big{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--go);color:#fff;font:700 17px Inter,sans-serif;cursor:pointer;margin-top:16px}
+.empty{text-align:center;padding:30px 10px;color:var(--soft)}
+.sug{margin-top:22px}
+.sug h2{font-size:18px;margin:0}
+.toast{text-align:center;color:var(--go);font-weight:600;min-height:1.4em;margin:10px 0 0}
+.tip{font-size:13px;color:var(--soft);margin:12px 0 0}
+button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.seg{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);z-index:3}
+.seg[hidden],.seg[hidden]+.ff{display:none}
+.ff{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none;z-index:3}
+.ff::-webkit-scrollbar{display:none}
+.ff button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.4);backdrop-filter:blur(8px);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.ff button.on{background:#fff;color:#101211;border-color:#fff}
+.noff{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 24px;text-align:center}
+.noff span{color:var(--soft)}
+.seg button{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:none;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.seg button.on{background:#fff;color:#101211}
+.post .kind{font-size:12px;font-weight:700;letter-spacing:.02em;background:var(--go);color:#fff;border-radius:6px;padding:2px 8px;display:inline-block;margin-bottom:6px}
+.exrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.exrow video{width:64px;height:86px;object-fit:cover;border-radius:10px;background:#000}
+.exrow b{display:block}
+.exrow small{display:block;color:var(--soft);font-size:13px;margin:2px 0 8px}
+.just{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--go);background:none;color:var(--go);font:600 15px Inter,sans-serif;cursor:pointer}
+.just.in{background:var(--go);color:#fff}
+.from{font-size:13px;color:var(--soft);margin:0 0 4px}
+.from button{background:none;border:0;padding:0;color:var(--go);font:600 13px Inter,sans-serif;cursor:pointer}
+.pl{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.pl video{width:48px;height:64px;object-fit:cover;border-radius:8px;background:#000}
+.pl b{display:block;font-size:16px}.pl span{font-size:13px;color:var(--soft)}
+.day{border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.dh b{display:block;font-size:18px}.dh span{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.dm{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--soft);margin-top:10px}
+.warn{font-size:13px;background:var(--fill);border-radius:10px;padding:8px 10px;margin:10px 0 0}
+.dayadd{margin-top:12px;min-height:52px}
+.big.in{background:var(--fill);color:var(--go)}
+.live{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--go);color:#fff;border-radius:16px;padding:12px 14px;margin:-4px 0 4px}
+.live b{display:block;font-size:15px}.live span{font:800 28px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.live .rm{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
+.sumg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.sumg div{background:var(--fill);border-radius:16px;padding:16px;text-align:center}
+.sumg b{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.sumg span{font-size:13px;color:var(--soft)}
+#added{margin:8px 0 0;text-align:left}
+#added:empty{display:none}
+.item img{width:78px;height:104px;object-fit:cover;border-radius:12px;background:#000;display:block}
+.exrow img{width:64px;height:86px;object-fit:cover;border-radius:10px;background:#000;display:block}
+.pl{grid-template-columns:78px minmax(0,1fr) auto}
+.pl img{width:78px;height:104px;object-fit:cover;border-radius:12px;background:#000;display:block}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--fill);color:var(--soft);font-size:16px;cursor:pointer}
+.ask{font-size:20px;margin:18px 0 10px;letter-spacing:-.01em}
+.days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dt{min-height:84px;text-align:left;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.dt b{display:block;font-size:19px;font-weight:800}.dt span{font-size:13px;color:var(--soft)}
+.dt.on{border-color:var(--go);background:color-mix(in srgb,var(--go) 10%,var(--bg))}
+.dt.on b{color:var(--go)}
+.plan{border:1px solid var(--line);border-radius:18px;margin-top:16px;overflow:hidden}
+.plan .ph{padding:12px 14px;background:var(--fill)}.ph b{display:block;font-size:17px}.ph span{font-size:13px;color:var(--soft)}
+.plan .big{margin:14px;width:calc(100% - 28px)}
+.empty{margin-top:16px}
+#today.running{scroll-snap-type:y proximity}
+#today.running .pad{padding-top:0}
+.live{top:0;margin:0 -16px;border-radius:0 0 16px 16px;padding:10px 16px}
+.step{scroll-snap-align:start;scroll-margin-top:70px;padding:14px 0 22px;border-bottom:1px solid var(--line)}
+.sv{height:min(44vh,400px);border-radius:18px;overflow:hidden;background:#000}
+.sv video{width:100%;height:100%;object-fit:cover;display:block}
+.sh{margin:12px 0 8px}.sh span{font-size:13px;color:var(--go);font-weight:700}.sh b{display:block;font-size:24px;letter-spacing:-.01em;line-height:1.15}.sh small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.step .exr{padding:0;border:0}
+.next{display:block;width:100%;min-height:54px;margin-top:6px;border-radius:14px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.days{grid-template-columns:minmax(0,1fr);gap:10px}
+.dt{min-height:0;padding:12px 14px;display:block;width:100%}
+.dh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+.dh b{grid-column:1;color:var(--ink)}.dt.on .dh b{color:var(--go)}.dh>span{grid-column:1;font-size:13px;color:var(--soft)}
+.dh i{grid-column:2;grid-row:1/3;font-style:normal;font:700 14px Inter,sans-serif;padding:8px 14px;border-radius:999px;background:var(--fill);color:var(--ink)}
+.dt.on .dh i{background:var(--go);color:#fff}
+.dl{display:grid;gap:6px;margin-top:10px}
+.dl>span{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
+.dl img{width:60px;height:80px;border-radius:8px;object-fit:cover;flex:none;background:#000}
+.addrow{display:block;width:calc(100% - 28px);margin:12px 14px 0;min-height:52px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.addp{border-top:1px solid var(--line);background:var(--fill)}
+.endw .addp{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:6px 0 10px}
+.ah{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+.addx{background:var(--go);color:#fff;font-size:22px;font-weight:700}
+.undo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--fill);border-radius:12px;padding:6px 6px 6px 12px;margin:12px 0 0;font-size:14px}
+.undo button{min-height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font:600 14px Inter,sans-serif;cursor:pointer}
+.shr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rm.sm{min-height:36px;font-size:13px}
+.endw{margin-top:22px;scroll-snap-align:end;padding-bottom:8px}.endw .big{margin-top:10px}
+.stabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--fill);margin-top:10px}
+.stabs button{flex:1;min-height:42px;border:0;border-radius:999px;background:none;color:var(--soft);font:600 15px Inter,sans-serif;cursor:pointer}
+.stabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.fadein{animation:fin .35s ease both}@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fadeout{opacity:0;transform:translateY(-6px);transition:opacity .28s ease,transform .28s ease}
+.th{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.th h1{margin-bottom:2px}
+.hint2{text-align:center;font-size:14px;margin:12px 0 0}
+#today .plan{margin-top:14px}
+#startw{margin-top:16px}
+@media (prefers-reduced-motion:reduce){.fadein{animation:none}.fadeout{transition:none}}
+.why{font-size:13px;color:var(--soft);background:var(--fill);border-radius:10px;padding:8px 10px}
+ .cubtn{display:flex;align-items:baseline;gap:8px;width:100%;margin-top:10px;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:700 16px Inter,sans-serif;cursor:pointer;text-align:left}
+.cubtn span{font-weight:500;font-size:13px;color:var(--soft)}
+.cuh{margin:14px 0 4px;font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.cut{display:flex;align-items:center;justify-content:center;width:78px;height:104px;border-radius:12px;background:color-mix(in srgb,var(--go) 16%,var(--fill));color:var(--go);font:800 24px Inter,sans-serif}
+.pl .cut{width:78px;height:104px}
+.cut.big{width:100%;height:100%;flex-direction:column;gap:8px;border-radius:0;font-size:56px}
+.cut.big small{font-size:18px;font-weight:700;color:var(--ink)}
+.curow{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.curow .n{font-size:15px;color:var(--ink)}
+.ok.cudone{flex:1;width:auto;height:auto;min-height:52px;border-radius:14px;font:700 16px Inter,sans-serif}
+.fl{display:block;margin-top:10px}.fl span{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:6px}
+.cfh,.cf{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:center}
+.cfh{font-size:12px;color:var(--soft);font-weight:600;margin-bottom:4px}
+.cf{margin-bottom:8px}
+.cf input{min-width:0;width:100%;height:48px;padding:0 10px;font:16px Inter,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--fill);color:var(--ink)}
+.cf .stp{height:48px;border-radius:12px}.cf .stp .val{height:48px;border-radius:12px}.cf .stp .val b{font-size:20px}.cf .stp .ch{font-size:18px}.cf .stp .ch.l{left:6px}.cf .stp .ch.r{right:6px}.cf .stp input{height:40px;padding:0}
+.cuchips{flex-wrap:wrap}
+.cudel{display:block;width:100%;margin-top:10px;min-height:48px}
+.prog{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--go) 12%,var(--fill));font-size:14px;line-height:1.35}
+.prog p{margin:0;font-size:14px}.sh .prog b,.prog b{display:inline;font-size:inherit;font-weight:700;color:var(--go);margin:0}
+.pbtn{margin-top:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--go);color:#fff;font:700 15px Inter,sans-serif;cursor:pointer}
+.pbtn:disabled{background:var(--fill);color:var(--go)}
+.histb{display:block;width:100%;margin-top:14px;min-height:48px;font-size:15px}
+.hs{border-top:1px solid var(--line);padding:12px 0}
+.hh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}.hh span{font-size:13px;color:var(--soft)}
+.hx{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}.hx small{color:var(--soft);text-align:right}
+.hl div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.hl small{color:var(--soft)}
+/* imports */
+.igbox{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;background:#000;padding-top:calc(64px + env(safe-area-inset-top,0px))}
+.igbox iframe{width:100%;max-width:420px;height:calc(100% - 250px);border:0;background:#fff;border-radius:12px}
+.sv .igbox{position:static;height:100%;padding:0}.sv .igbox iframe{height:100%;border-radius:0}
+.igt{display:block;width:78px;height:104px;border-radius:12px;overflow:hidden;background:#000;position:relative;flex:none}
+.exrow .igt{width:64px;height:86px}.dl .igt{width:60px;height:80px;border-radius:8px}
+.igt iframe{position:absolute;top:0;left:50%;width:326px;height:700px;border:0;transform-origin:top center;transform:translateX(-50%) scale(.34) translateY(-105px);pointer-events:none}
+.exrow .igt iframe{transform:translateX(-50%) scale(.28) translateY(-105px)}.dl .igt iframe{transform:translateX(-50%) scale(.262) translateY(-105px)}
+.igcap{border-radius:16px;overflow:hidden;border:1px solid var(--line);margin:10px 0 4px;height:min(58vh,560px)}
+.igcap iframe{width:100%;height:100%;border:0;background:#fff}
+.lb{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
+textarea.q{resize:vertical;font:16px Inter,sans-serif}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fstp{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;background:var(--fill);border-radius:14px;height:56px}
+.fstp button{height:56px;border:0;background:none;color:var(--ink);font:500 24px/1 Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.fval{text-align:center;line-height:1.05}.fval b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.fval small{font-size:11px;color:var(--soft)}
+.tog{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tog button,.tagp .chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.tog button.on{background:var(--go);border-color:var(--go);color:#fff}
+.tagp{display:flex;flex-wrap:wrap;gap:6px}
+.next.del{color:#c0392b;border-color:transparent;margin-top:2px}
+.paste{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:14px}
+.paste .big{margin:0;min-height:52px;padding:0 18px;width:auto}
+.paste2{margin-top:8px;min-height:48px;width:100%;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.how{background:var(--fill);border-radius:16px;padding:14px;margin-top:14px;font-size:15px}.how ol{margin:6px 0 0;padding-left:20px}
+.done{font-size:13px;color:var(--go);font-weight:700}
+#add .plan .pl{grid-template-columns:78px minmax(0,1fr) auto}
+</style>
+
+<div class="app">
+  <div class="seg" id="seg" role="tablist" aria-label="Feed type"><button type="button" class="on" data-f="ex" role="tab">Exercises</button><button type="button" data-f="set" role="tab">Sets</button></div>
+  <div class="ff" id="ff" role="group" aria-label="Filter the feed"></div>
+  <main class="view" id="feed" aria-label="Workout feed"></main>
+  <section class="view" id="search" hidden><div class="pad">
+    <input class="q" id="q" type="search" placeholder="Search: speed, hips, groin, hamstrings…" autocomplete="off" aria-label="Search workouts">
+    <button type="button" class="cubtn" id="newCu">+ Custom activity <span>treadmill, bike, a run…</span></button>
+    <div class="stabs" id="stabs" role="tablist" aria-label="Search in"><button type="button" class="on" data-s="ex" role="tab" aria-selected="true">Exercises</button><button type="button" data-s="set" role="tab" aria-selected="false">Sets</button></div>
+    <div class="chips" id="chips"></div>
+    <p class="res" id="res" aria-live="polite"></p>
+    <div id="results"></div>
+  </div></section>
+  <section class="view" id="today" hidden><div class="pad" id="todayBody"></div></section>
+  <section class="view" id="add" hidden><div class="pad">
+    <h1>Add a reel</h1>
+    <p class="soft" style="margin:0">Turn an Instagram reel into a workout card.</p>
+    <form class="paste" id="pasteF"><input class="q" id="link" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Paste an Instagram link" autocomplete="off" aria-label="Instagram link"><button class="big" type="submit">Add</button></form>
+    <button type="button" class="paste2" id="pasteBtn">Paste link from clipboard</button>
+    <p class="toast" id="addMsg" aria-live="polite"></p>
+    <div class="how"><b>Fastest way: share straight from Instagram</b><ol><li>On a reel, tap the Share arrow.</li><li>Tap <b>Share to…</b> (or More), then pick <b>Fit AI</b>.</li><li>Name it, check sets and reps, and save.</li></ol></div>
+    <div id="addLists"></div>
+  </div></section>
+  <nav>
+    <button type="button" data-v="feed" class="on">Feed</button>
+    <button type="button" data-v="search">Search</button>
+    <button type="button" data-v="add">Add</button>
+    <button type="button" data-v="today">Today<span class="ct" id="ct" hidden></span></button>
+  </nav>
+</div>
+<div class="sheet" id="sheet" hidden><div id="sheetBody" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+let exById0={};const R=["Mobility","Strength","Core","Balance","Speed","Power"];
+const SRC={c1:["sofit_recomp","https://www.instagram.com/reel/Df3AMy0yJza/"],c2:["jordanluxford","https://www.instagram.com/reel/DftKBVaT2Ux/"],c3:["maxperformancecoach","https://www.instagram.com/reel/Dfm-yBUodRE/"],c4:["garagestrength","https://www.instagram.com/reel/DgLLgWsBCfa/"],c5:["williamdurnik","https://www.instagram.com/p/DgQnrXZR0Hc/"],c6:["anyaturner98","https://www.instagram.com/p/Der9ukWziEk/"],c7:["a5blake","https://www.instagram.com/p/DgiTHs0Sq8g/"],c8:["muscleandmobility","https://www.instagram.com/p/Df7d8-Qmx-O/"],c9:["dr.kfazio","https://www.instagram.com/p/Deg9-9SBpA-/"],c10:["runningability","https://www.instagram.com/p/DgbUyYQDLbs/"],c11:["lowbackability","https://www.instagram.com/p/DgCNCTsRQ1Y/"],c12:["itscamillamia","https://www.instagram.com/p/DfmuDJPN4D0/"],c13:["samontraack","https://www.instagram.com/p/DgfWU3Ux1_t/"],c14:["jposfitness","https://www.instagram.com/p/DdpCmqUPWdL/"],c15:["maximusvam","https://www.instagram.com/p/DgTu3E7tSxB/"],c16:["dr.kfazio","https://www.instagram.com/p/DgDszcwEstd/"],c17:["coach_steven_sahyoun","https://www.instagram.com/p/Df1rB6HCMu1/"],c18:["reel.brendan","https://www.instagram.com/p/DfmfpaFhD8E/"],c19:["bilalsbalance","https://www.instagram.com/p/DgSE5a9NR4N/"],c20:["pogawithmads","https://www.instagram.com/p/DgWQlRpyGQa/"],c21:["backpaintip","https://www.instagram.com/p/DgLTODojdQX/"],c22:["lowbackability","https://www.instagram.com/p/Df1Pl_oDIvc/"],c23:["physiomalc","https://www.instagram.com/p/DeQhoPQvcMQ/"]};
+const CLIP={c1:"clip1.mp4",c2:"clip2.mp4",c3:"clip3.mp4",c4:"clip4.mp4"};
+/* Every exercise is its own card. clip + start/end seconds point at its part of the reel. */
+const EX=[
+ {id:"cossack-rdl",n:"Cossack RDL",c:"c1",s:0,e:7,sets:3,reps:9,u:"reps",side:1,load:26,rates:[5,3,3,4,1,1],
+  primary:"Hamstrings, glutes, inner thighs",secondary:"Glute medius, lower back, obliques, ankle, grip",
+  good:"Hip mobility and balance. Loads your inner thighs and hamstrings while they stretch, so tight hips get looser and stronger at once.",
+  cue:"Heel on a bench, leg straight out. Hinge down over 3 seconds, back flat.",tags:["Mobility","Hips","Single leg","Kettlebell"],hidden:["adductors","groin","rdl","deadlift","hinge","desk","sitting","hamstring"]},
+ {id:"hip-flexor-raise",n:"Hip flexor raises",c:"c2",s:0,e:3.2,sets:3,reps:10,u:"reps",side:1,load:0,rates:[3,3,3,3,4,2],
+  primary:"Hip flexors",secondary:"Quads, core, standing-leg calf",
+  good:"Sprint speed. Strong hip flexors drive your knee up faster on every stride.",
+  cue:"Stand on a box, drive one knee up high and lower it slowly.",tags:["Speed","Hips","Bodyweight","Box"],hidden:["sprint","knee drive","psoas","lower back","athletic"]},
+ {id:"copenhagen",n:"Copenhagen plank",c:"c2",s:3.4,e:6,sets:3,reps:20,u:"sec",side:1,load:0,rates:[2,4,5,3,3,2],
+  primary:"Inner thighs (adductors)",secondary:"Obliques, glute medius, deep core",
+  good:"Groin injury-proofing. Builds strong inner thighs, which makes cutting and changing direction safer.",
+  cue:"Side plank with your top leg on a bench, hips high and in line.",tags:["Core","Injury prevention","Bodyweight","Bench"],hidden:["groin","adductors","change of direction","agility","side plank","obliques"]},
+ {id:"nordic",n:"Nordic curls",c:"c2",s:6.2,e:9,sets:2,reps:5,u:"reps",side:0,load:0,rates:[1,5,2,1,3,2],
+  primary:"Hamstrings",secondary:"Calves, glutes",
+  good:"Hamstring injury prevention. One of the best-studied exercises for keeping hamstrings from tearing when you sprint.",
+  cue:"Ankles locked in, lower forward as slowly as you can, catch with your hands.",tags:["Hamstrings","Strength","Injury prevention","Bodyweight"],hidden:["eccentric","sprint","hamstring curl","athletic"]},
+ {id:"pigeon-lunge",n:"Pigeon lunge",c:"c3",s:0,e:3.8,sets:2,reps:6,u:"reps",side:1,load:0,rates:[5,1,1,2,1,1],
+  primary:"Glutes, deep hip rotators",secondary:"Hip flexors, inner thighs",
+  good:"Hip rotation mobility. Opens up the back of your hip, which gets stiff from sitting.",
+  cue:"Front shin across a box, sink your hips and rock forward.",tags:["Mobility","Hips","Box","Warm-up"],hidden:["pigeon","external rotation","stretch","stiff","glute stretch"]},
+ {id:"fig4-deadlift",n:"Figure-4 stance deadlift",c:"c3",s:4,e:7.8,sets:3,reps:8,u:"reps",side:1,load:26,rates:[4,3,3,4,1,1],
+  primary:"Glutes, hamstrings",secondary:"Hip rotators, lower back, grip",
+  good:"Hip control. Strengthens your hip while it's rotated, with a balance challenge on top.",
+  cue:"Ankle resting on the opposite knee, hinge down with the bell.",tags:["Mobility","Strength","Kettlebell","Single leg"],hidden:["figure 4","figure four","deadlift","hinge","balance","rotation"]},
+ {id:"cossack-squat",n:"Cossack squat",c:"c3",s:8,e:11.4,sets:3,reps:6,u:"reps",side:1,load:0,rates:[5,3,2,4,1,1],
+  primary:"Inner thighs, quads, glutes",secondary:"Ankles, core",
+  good:"Side-to-side mobility. Builds strength deep in a wide squat, so lateral moves feel easy.",
+  cue:"Wide stance, sit into one hip, other leg straight with toes up.",tags:["Mobility","Legs","Bodyweight","Hips"],hidden:["adductors","lateral","squat","groin"]},
+ {id:"couch-stretch",n:"Weighted couch stretch",c:"c3",s:11.6,e:15.8,sets:2,reps:30,u:"sec",side:1,load:10,rates:[5,2,3,2,2,1],
+  primary:"Hip flexors, quads",secondary:"Glutes, core, shoulders",
+  good:"Hip flexor mobility. Loosens the front of your hip, which gets tight from sitting and running.",
+  cue:"Back foot up on a box, hold a weight overhead, squeeze the back glute.",tags:["Mobility","Hips","Runners","Kettlebell"],hidden:["couch stretch","hip flexor","quad stretch","sitting","stretch","running"]},
+ {id:"sl-hip-ext",n:"Single-leg hip extension",c:"c4",s:0,e:9,sets:3,reps:8,u:"reps",side:1,load:0,rates:[1,4,3,2,4,3],
+  primary:"Glutes, hamstrings",secondary:"Lower back, core, inner thighs",
+  good:"Sprint speed. Builds the hip push that drives each stride. The creator calls it speed-changing, which is a stretch, but it's a solid glute and hamstring builder.",
+  cue:"Upper back on one box, heel on another. Leg straight, push your hips through.",tags:["Speed","Glutes","Hamstrings","Box"],hidden:["hip extension","bridge","sprint","posterior chain","acceleration","athletic"]},
+ {"id": "bulgarian-split-squat", "n": "Bulgarian split squat", "c": "c5", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 1, "load": 20, "rates": [3, 5, 3, 4, 3, 3], "primary": "Quads, glutes", "secondary": "Adductors, hamstrings, calves, core", "good": "Single-leg strength. Builds the quads and glutes that absorb each running stride, one leg at a time.", "cue": "Back foot on a bench, drop the back knee straight down, drive up through the front heel.", "tags": ["Strength", "Single leg", "Runners", "Dumbbells"], "hidden": ["split squat", "lunge", "quads", "legs", "knee"]},
+ {"id": "copenhagen-raise", "n": "Copenhagen raises", "c": "c5", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 0, "rates": [2, 4, 4, 3, 3, 2], "primary": "Inner thighs (adductors)", "secondary": "Obliques, glute medius, core", "good": "Groin strength. Top leg on a bench lifts your body, the move most linked to fewer groin strains.", "cue": "Side plank on your elbow, top leg on the bench, lift your hips up and lower slowly.", "tags": ["Injury prevention", "Groin", "Core", "Runners"], "hidden": ["adductor", "copenhagen", "groin", "side plank"]},
+ {"id": "hip-abduction", "n": "Hip abduction", "c": "c5", "s": 0, "e": 0, "sets": 3, "reps": 12, "u": "reps", "side": 0, "load": 60, "rates": [1, 3, 1, 3, 2, 1], "primary": "Glute medius", "secondary": "Glute minimus, TFL", "good": "Knee and hip control. A strong side glute keeps your knee from caving in when you land on one leg.", "cue": "Push your knees out against the pads, pause, return slowly.", "tags": ["Strength", "Glutes", "Machine", "Runners"], "hidden": ["abductor", "glute med", "knee valgus", "hip stability"]},
+ {"id": "sl-rdl", "n": "Single-leg RDL", "c": "c5", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 1, "load": 20, "rates": [3, 4, 3, 5, 3, 2], "primary": "Hamstrings, glutes", "secondary": "Lower back, foot and ankle, core", "good": "Balance and hamstrings. Trains the hinge on one leg, which builds hamstrings and ankle stability together.", "cue": "Hinge on one leg, back leg reaching long, hips square, back flat.", "tags": ["Balance", "Hamstrings", "Single leg", "Dumbbells"], "hidden": ["rdl", "deadlift", "hinge", "posterior chain", "stability"]},
+ {"id": "pogo-jumps", "n": "Pogo jumps", "c": "c5", "s": 0, "e": 0, "sets": 3, "reps": 20, "u": "reps", "side": 0, "load": 0, "rates": [1, 2, 1, 3, 5, 5], "primary": "Calves, Achilles tendon", "secondary": "Feet, ankles, quads", "good": "Springy legs. Quick stiff-ankle bounces train the Achilles to store and return energy like a spring.", "cue": "Small fast hops, knees almost straight, spend as little time on the ground as you can.", "tags": ["Speed", "Power", "Plyometrics", "Calves", "Bodyweight"], "hidden": ["jump", "plyo", "bounce", "ankle stiffness", "reactive", "explosive"]},
+ {"id": "peterson-stepdown", "n": "Peterson step-downs", "c": "c5", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 1, "load": 0, "rates": [2, 3, 2, 4, 2, 1], "primary": "Quads (inner quad, VMO)", "secondary": "Glutes, ankle", "good": "Knee health. Slow step-downs strengthen the inner quad that protects your kneecap.", "cue": "Stand on a low step, heel lifted, knee forward over your toes, tap the other heel down slowly.", "tags": ["Injury prevention", "Knees", "Single leg", "Bodyweight"], "hidden": ["knee pain", "vmo", "step down", "patella", "runner's knee"]},
+ {"id": "iso-lunge-hold", "n": "Elevated lunge hold", "c": "c5", "s": 0, "e": 0, "sets": 3, "reps": 30, "u": "sec", "side": 1, "load": 20, "rates": [3, 4, 3, 3, 2, 1], "primary": "Quads, glutes", "secondary": "Hip flexors, adductors", "good": "Tendon-friendly strength. Holding a deep lunge builds strength in the bottom position without much impact.", "cue": "Front foot on a plate, sink to the bottom, back knee just off the floor, hold still.", "tags": ["Strength", "Isometric", "Single leg", "Dumbbells"], "hidden": ["isometric", "lunge", "hold", "split squat", "knee"]},
+ {"id": "band-hip-flexion", "n": "Banded hip flexion", "c": "c5", "s": 0, "e": 0, "sets": 3, "reps": 12, "u": "reps", "side": 1, "load": 0, "rates": [2, 3, 3, 2, 4, 2], "primary": "Hip flexors (psoas, rectus femoris)", "secondary": "Core, quads", "good": "Knee drive. Strong hip flexors pull your knee through faster on each stride.", "cue": "Lie on your back, band around your foot, pull the knee to your chest against the band, lower slowly.", "tags": ["Speed", "Hip flexors", "Bands", "Runners"], "hidden": ["psoas", "hip flexor", "knee drive", "band", "sprint"]},
+ {"id": "bent-knee-calf-raise", "n": "Bent-knee calf raises", "c": "c5", "s": 0, "e": 0, "sets": 3, "reps": 15, "u": "reps", "side": 0, "load": 0, "rates": [1, 3, 1, 3, 3, 2], "primary": "Soleus (deep calf)", "secondary": "Achilles tendon, feet", "good": "Calf endurance. The soleus takes the biggest load in running, and bending your knee targets it.", "cue": "Knees bent, rise high onto your toes, pause, lower slowly.", "tags": ["Strength", "Calves", "Runners", "Bodyweight"], "hidden": ["soleus", "calf", "achilles", "shin splints", "ankle"]},
+ {"id": "tibialis-raise", "n": "Tibialis raises", "c": "c5", "s": 0, "e": 0, "sets": 3, "reps": 15, "u": "reps", "side": 0, "load": 0, "rates": [1, 2, 1, 2, 2, 1], "primary": "Tibialis anterior (shin)", "secondary": "Ankles, feet", "good": "Shin health. Strong shins help prevent shin splints and balance out the calves.", "cue": "Heels on the floor, lift your toes up as high as you can, lower slowly.", "tags": ["Injury prevention", "Shins", "Runners", "Bodyweight"], "hidden": ["shin splints", "tib raise", "shin", "ankle", "dorsiflexion"]},
+ {"id": "hip-cars", "n": "Half-kneeling hip CARs", "c": "c6", "s": 0, "e": 0, "sets": 2, "reps": 5, "u": "reps", "side": 1, "load": 0, "rates": [5, 1, 2, 3, 1, 1], "primary": "Hip rotators, glutes", "secondary": "Hip flexors, core", "good": "Hip joint health. Slow controlled circles move your hip through every angle it has.", "cue": "Half-kneeling, hand on the wall, lift the back knee and draw the biggest slow circle you can, pelvis still.", "tags": ["Mobility", "Hips", "Bodyweight"], "hidden": ["cars", "controlled articular rotations", "hip circles", "rotation", "joint health"]},
+ {"id": "lunge-reach-ham", "n": "Lunge reach to hamstring stretch", "c": "c6", "s": 0, "e": 0, "sets": 2, "reps": 6, "u": "reps", "side": 1, "load": 0, "rates": [5, 1, 2, 2, 1, 1], "primary": "Hip flexors, hamstrings", "secondary": "Lats, upper back, calves", "good": "Front and back of the hips. Opens the hip flexor in the lunge, then the hamstring as you shift back.", "cue": "Low lunge, reach both arms overhead, then shift your hips back and straighten the front leg.", "tags": ["Mobility", "Hips", "Hamstrings", "Bodyweight"], "hidden": ["lunge", "overhead reach", "hamstring stretch", "flexibility", "warm up"]},
+ {"id": "fig4-glides", "n": "Figure-4 glides", "c": "c6", "s": 0, "e": 0, "sets": 2, "reps": 6, "u": "reps", "side": 1, "load": 0, "rates": [5, 1, 2, 2, 1, 1], "primary": "Hip rotators, glutes", "secondary": "Adductors, lower back", "good": "Hip rotation. Moves each hip between inward and outward rotation with control.", "cue": "Sit with knees bent, drop both knees to one side, then lift and switch, using your hip not your hands.", "tags": ["Mobility", "Hips", "Bodyweight"], "hidden": ["90/90", "internal rotation", "external rotation", "windshield wipers", "figure 4"]},
+ {"id": "quadruped-hip-flow", "n": "Quadruped hip flow", "c": "c6", "s": 0, "e": 0, "sets": 2, "reps": 6, "u": "reps", "side": 1, "load": 0, "rates": [4, 2, 3, 3, 1, 1], "primary": "Glutes, hip rotators", "secondary": "Core, shoulders", "good": "Active hip mobility. Moves your leg through circles on all fours while the core keeps your back steady.", "cue": "On hands and knees, kick the leg back long, then sweep it round and in under you.", "tags": ["Mobility", "Hips", "Core", "Bodyweight"], "hidden": ["fire hydrant", "donkey kick", "glute", "quadruped", "hip circle"]},
+ {"id": "adductor-rockback", "n": "Adductor rock backs", "c": "c6", "s": 0, "e": 0, "sets": 2, "reps": 8, "u": "reps", "side": 1, "load": 0, "rates": [5, 1, 1, 2, 1, 1], "primary": "Inner thighs (adductors)", "secondary": "Hips, lower back", "good": "Inner thigh mobility. Rocking back with one leg out stretches the groin through a big range.", "cue": "On all fours, one leg out to the side, rock your hips back toward your heel and return.", "tags": ["Mobility", "Groin", "Hips", "Bodyweight"], "hidden": ["adductor", "groin stretch", "rock back", "inner thigh"]},
+ {"id": "worlds-greatest", "n": "World's greatest stretch", "c": "c6", "s": 0, "e": 0, "sets": 2, "reps": 5, "u": "reps", "side": 1, "load": 0, "rates": [5, 1, 2, 2, 1, 1], "primary": "Hip flexors, upper back", "secondary": "Hamstrings, groin, shoulders", "good": "Whole-body warm-up. Hip, hamstring and upper-back rotation in one move.", "cue": "Deep lunge, inside elbow to the floor, then rotate and reach the arm to the ceiling.", "tags": ["Mobility", "Hips", "Warm up", "Bodyweight"], "hidden": ["worlds greatest", "thoracic rotation", "lunge", "warm up", "t-spine"]},
+ {"id": "bounce-drill", "n": "Loose bounce drill", "c": "c7", "s": 0, "e": 0, "sets": 3, "reps": 30, "u": "sec", "side": 0, "load": 0, "rates": [2, 1, 1, 3, 4, 3], "primary": "Calves, feet", "secondary": "Quads, hips", "good": "Relaxed, springy movement. Light rhythmic bounces teach your legs to absorb and return force smoothly.", "cue": "Stay loose and low, bounce on the balls of your feet, shift and turn without tensing up.", "tags": ["Speed", "Athletic", "Footwork", "Bodyweight"], "hidden": ["bounce", "footwork", "elastic", "fluid", "athletic", "rhythm", "explosive"]},
+ {"id": "db-lunge-hover", "n": "Long lunge knee hover", "c": "c8", "s": 0, "e": 0, "sets": 3, "reps": 20, "u": "sec", "side": 1, "load": 20, "rates": [4, 3, 2, 3, 2, 1], "primary": "Hip flexors (lengthened), quads", "secondary": "Glutes, adductors", "good": "Hip flexor strength where it's long. Holding the back knee just off the floor in a long lunge loads the front of the hip in its stretched position.", "cue": "Long lunge, dumbbells by your sides, lift the back knee an inch off the floor and hold.", "tags": ["Mobility", "Hip flexors", "Isometric", "Dumbbells"], "hidden": ["eccentric", "hip flexor", "psoas", "lunge", "tight hips", "lengthened"]},
+ {"id": "lunge-knee-lowers", "n": "Long lunge knee lowers", "c": "c8", "s": 0, "e": 0, "sets": 3, "reps": 6, "u": "reps", "side": 1, "load": 0, "rates": [4, 3, 2, 3, 2, 1], "primary": "Hip flexors (eccentric), quads", "secondary": "Glutes, core", "good": "Eccentric hip flexors. Slowly lowering the back knee teaches the hip flexor to control itself as it lengthens.", "cue": "Long lunge, back knee lifted, lower it to the floor over 3 to 4 seconds, then lift.", "tags": ["Mobility", "Hip flexors", "Bodyweight"], "hidden": ["eccentric", "hip flexor", "knee lowers", "lunge", "tight hips"]},
+ {"id": "lean-back-lunge", "n": "Lean-back long lunge", "c": "c8", "s": 0, "e": 0, "sets": 3, "reps": 6, "u": "reps", "side": 1, "load": 0, "rates": [4, 2, 3, 3, 1, 1], "primary": "Hip flexors, quads (rectus femoris)", "secondary": "Core, glutes", "good": "Front-of-hip strength. Leaning back in a long lunge stretches and loads the hip flexor and quad together.", "cue": "Long lunge, back knee down, lean your torso back slowly and come up with control.", "tags": ["Mobility", "Hip flexors", "Bodyweight"], "hidden": ["eccentric", "hip flexor", "quad", "lean back", "tight hips"]},
+ {"id": "long-sit-leg-raise", "n": "Long-sit leg raise", "c": "c9", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 0, "rates": [3, 3, 4, 2, 3, 1], "primary": "Hip flexors (end range)", "secondary": "Quads, core", "good": "End-range hip flexor strength. Lifting a straight leg while sitting tall trains the hip flexor where it's weakest.", "cue": "Sit tall, legs straight, brace your core, lift one leg off the floor and lower it over 3 seconds.", "tags": ["Hip flexors", "Core", "Injury prevention", "Bodyweight"], "hidden": ["snapping hip", "hip pop", "psoas", "leg raise", "end range", "eccentric"]},
+ {"id": "hk-hip-flexor-db", "n": "Half-kneeling hip flexor lift", "c": "c9", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 10, "rates": [3, 3, 3, 3, 3, 1], "primary": "Hip flexors (under load)", "secondary": "Core, glutes", "good": "Hip flexor strength under load. Lifting a weighted knee from half-kneeling builds strength through the top of the range.", "cue": "Half-kneeling by a box, dumbbell on your front thigh, brace and lift the knee as high as you can, lower slowly.", "tags": ["Hip flexors", "Strength", "Injury prevention", "Dumbbells"], "hidden": ["snapping hip", "hip flexor", "psoas", "knee lift", "end range"]},
+ {"id": "hip-flexor-plank", "n": "Hip flexor plank", "c": "c9", "s": 0, "e": 0, "sets": 3, "reps": 6, "u": "reps", "side": 1, "load": 0, "rates": [2, 3, 5, 3, 2, 1], "primary": "Hip flexors, abs", "secondary": "Shoulders, obliques", "good": "Core and hip flexors together. Driving one knee forward from a feet-up plank teaches them to steady your pelvis.", "cue": "Hands on the floor, feet on a box, keep hips level and drive one knee toward your chest, slowly.", "tags": ["Core", "Hip flexors", "Bodyweight"], "hidden": ["plank", "snapping hip", "pelvis", "stability", "mountain climber"]},
+ {"id": "supine-pigeon", "n": "Lying pigeon stretch", "c": "c10", "s": 0, "e": 0, "sets": 2, "reps": 30, "u": "sec", "side": 1, "load": 0, "rates": [5, 1, 1, 1, 1, 1], "primary": "Glutes, outer hip (piriformis)", "secondary": "Lower back, TFL", "good": "Outer hip length. Lying on your back with the ankle crossed over the knee stretches the tight outer hip that pulls on the IT band.", "cue": "Lie on your back, cross one ankle over the other knee, foot on a bench, and let the knee open out. Breathe slowly.", "tags": ["Mobility", "Hips", "Stretch", "Runners"], "hidden": ["it band", "itb", "figure 4", "piriformis", "outer hip", "glute stretch", "knee pain"], "reel": "30 s to build length through the tight outer hip. Sets are a suggestion (2 per side, ACSM)."},
+ {"id": "knee-bend-pulses", "n": "Knee bend pulses", "c": "c10", "s": 0, "e": 0, "sets": 1, "reps": 50, "u": "reps", "side": 1, "load": 0, "rates": [2, 2, 1, 3, 2, 1], "primary": "Quads, glute medius", "secondary": "Outer knee, calves", "good": "Outer-knee strength. Lots of small bends on one leg build endurance in the muscles that protect the outer knee.", "cue": "Stand on one leg, other foot back, bend and straighten the standing knee in small quick pulses. Keep the knee over your toes.", "tags": ["Injury prevention", "Knees", "Single leg", "Runners", "Bodyweight"], "hidden": ["it band", "itb", "knee pain", "runner's knee", "pulses", "outer knee", "endurance"], "reel": "50 knee bend pulses per leg, every Monday."},
+ {"id": "barbell-step-up", "n": "Barbell step-up", "c": "c10", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 45, "rates": [1, 5, 3, 4, 3, 3], "primary": "Quads, glutes", "secondary": "Hamstrings, calves, core", "good": "Single-leg strength under load. The reel's later phase, once the knee and hip can handle it.", "cue": "Bar on your back, whole foot on the box, drive up through the heel and stand tall, step down slowly.", "tags": ["Strength", "Single leg", "Runners", "Barbell"], "hidden": ["step up", "box", "it band", "quads", "glutes", "knee"]},
+ {"id": "ir-9090-hold", "n": "90/90 internal rotation hold", "c": "c11", "s": 0, "e": 0, "sets": 2, "reps": 30, "u": "sec", "side": 1, "load": 0, "rates": [4, 2, 2, 2, 1, 1], "primary": "Hip internal rotators (glute medius, TFL)", "secondary": "Adductors, hip flexors", "good": "Hip rotation strength. Squeezing the back leg into internal rotation builds strength in a range most people lack.", "cue": "Sit in 90/90, back knee pressed down, squeeze the back foot up and hold the tension. Hands can help at first.", "tags": ["Mobility", "Hips", "Isometric", "Bodyweight"], "hidden": ["90/90", "internal rotation", "sciatica", "tight hips", "back pain", "hip ir"], "reel": "30 s hold."},
+ {"id": "ir-9090-lift", "n": "90/90 internal rotation lift", "c": "c11", "s": 0, "e": 0, "sets": 2, "reps": 30, "u": "sec", "side": 1, "load": 0, "rates": [4, 3, 3, 2, 1, 1], "primary": "Hip internal rotators", "secondary": "Glutes, core", "good": "Active hip rotation. Lifting the back leg off the floor in 90/90 is the real test of hip control.", "cue": "From 90/90, lift the back knee and foot off the floor and hold, no hands if you can.", "tags": ["Mobility", "Hips", "Isometric", "Bodyweight"], "hidden": ["90/90", "internal rotation", "lift off", "sciatica", "tight hips", "hip ir"], "reel": "30 s internal rotation + lift, no hands is the real test."},
+ {"id": "ir-9090-kickout", "n": "90/90 kick-out", "c": "c11", "s": 0, "e": 0, "sets": 2, "reps": 30, "u": "sec", "side": 1, "load": 0, "rates": [4, 3, 2, 2, 1, 1], "primary": "Outer hip (glute medius)", "secondary": "Hip rotators, core", "good": "Outer hip strength. Kicking the back leg out straight, without rotating, works the outer hip muscles at length.", "cue": "Lean back on your elbow from 90/90 and kick the back leg out long, no rotation, then hold.", "tags": ["Mobility", "Hips", "Glutes", "Bodyweight"], "hidden": ["90/90", "kick out", "sciatica", "outer hip", "glute med", "tight hips"], "reel": "30 s kick out with no rotation, then finish with a gentle stretch."},
+ {"id": "prone-band-ir", "n": "Banded lying hip internal rotation", "c": "c12", "s": 0, "e": 0, "sets": 2, "reps": 12, "u": "reps", "side": 1, "load": 0, "rates": [4, 2, 1, 1, 1, 1], "primary": "Hip internal rotators", "secondary": "Glutes, lower back", "good": "Hip internal rotation. Limited rotation shows up a lot with low back, SI joint and knee pain.", "cue": "Lie on your front, knee bent, band around the ankle pulling it inward, let the foot drop out against the band with control and return.", "tags": ["Mobility", "Hips", "Bands", "Injury prevention"], "hidden": ["internal rotation", "hip ir", "si joint", "low back pain", "band", "physio"]},
+ {"id": "alt-superman", "n": "Alternating supermans", "c": "c13", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 1, "load": 0, "rates": [1, 2, 4, 2, 1, 1], "primary": "Lower back (erectors), glutes", "secondary": "Shoulders, hamstrings", "good": "Back and glute control. Lifting opposite arm and leg trains the lower back to work with the glutes.", "cue": "Lie face down, lift opposite arm and leg a few inches, pause, lower and switch.", "tags": ["Core", "Lower back", "Bodyweight"], "hidden": ["superman", "back extension", "erector", "spine", "posterior chain", "sprinter"], "reel": "10 reps each side. Sets are a suggestion (3, ACSM)."},
+ {"id": "superman", "n": "Supermans", "c": "c13", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 0, "load": 0, "rates": [1, 2, 4, 1, 1, 1], "primary": "Lower back (erectors), glutes", "secondary": "Upper back, hamstrings", "good": "Lower back endurance. Lifting both arms and legs together holds your back strong in extension.", "cue": "Lie face down, lift arms, chest and legs together, squeeze glutes, pause, lower.", "tags": ["Core", "Lower back", "Bodyweight"], "hidden": ["superman", "back extension", "erector", "spine", "posterior chain"], "reel": "10 reps. Sets are a suggestion (3, ACSM)."},
+ {"id": "bird-dog", "n": "Bird dogs", "c": "c13", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 1, "load": 0, "rates": [2, 1, 4, 4, 1, 1], "primary": "Core, lower back", "secondary": "Glutes, shoulders", "good": "Spine control. Reaching arm and leg long without your back moving is one of the best-studied low back exercises.", "cue": "On all fours, reach opposite arm and leg long, keep hips level, pause, return.", "tags": ["Core", "Lower back", "Balance", "Bodyweight"], "hidden": ["bird dog", "spine", "stability", "mcgill", "anti rotation"], "reel": "10 reps. Sets are a suggestion (3, ACSM)."},
+ {"id": "back-extension", "n": "Weighted back extension", "c": "c13", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 0, "load": 35, "rates": [1, 4, 4, 1, 1, 2], "primary": "Lower back, glutes, hamstrings", "secondary": "Upper back", "good": "Posterior chain strength. Helps you hold sprint posture when you get tired.", "cue": "Hips on the pad, hold the dumbbell at your chest, lower with a flat back and lift until your body is straight.", "tags": ["Strength", "Lower back", "Hamstrings", "Dumbbells"], "hidden": ["back extension", "hyperextension", "45 degree", "erector", "posterior chain", "sprinter"], "reel": "35 lb dumbbell, a weight you can control. Reps are a suggestion (3 × 10, ACSM)."},
+ {"id": "reverse-hyper", "n": "Reverse hypers", "c": "c13", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 0, "load": 8, "rates": [1, 4, 3, 1, 1, 2], "primary": "Glutes, lower back, hamstrings", "secondary": "Core", "good": "Glutes and lower back without loading the spine. Lifting the legs behind you trains hip extension with your back in a safe position.", "cue": "Chest on the pad, ball between your feet, lift your legs until straight with your body, lower with control.", "tags": ["Strength", "Lower back", "Glutes", "Machine"], "hidden": ["reverse hyper", "glutes", "posterior chain", "spine friendly", "sprinter", "medicine ball"], "reel": "10 reps with an 8 lb medicine ball between the feet. Sets are a suggestion (3, ACSM)."},
+ {"id": "wall-sit-db", "n": "Weighted wall sit", "c": "c14", "s": 0, "e": 0, "sets": 3, "reps": 30, "u": "sec", "side": 0, "load": 25, "rates": [1, 4, 2, 1, 1, 1], "primary": "Quads", "secondary": "Glutes, adductors", "good": "Knee-friendly quad strength. A wall sit loads the quads hard without any impact.", "cue": "Back flat on the wall, thighs parallel, dumbbells on your legs, hold still and breathe.", "tags": ["Strength", "Isometric", "Knees", "Dumbbells"], "hidden": ["wall sit", "isometric", "quads", "knee pain", "patellar"], "wk": "iso"},
+ {"id": "split-squat-hold", "n": "Split squat hold", "c": "c14", "s": 0, "e": 0, "sets": 3, "reps": 30, "u": "sec", "side": 1, "load": 25, "rates": [2, 4, 3, 3, 1, 1], "primary": "Quads, glutes", "secondary": "Hip flexors, adductors", "good": "Single-leg strength without movement. Holding the bottom of a split squat builds strength in the deepest position.", "cue": "Dumbbells by your sides, sink until the back knee is just off the floor, hold.", "tags": ["Strength", "Isometric", "Single leg", "Dumbbells"], "hidden": ["isometric", "split squat", "lunge hold", "quads"], "wk": "iso"},
+ {"id": "sl-bridge-ball-hold", "n": "Single-leg bridge hold on a ball", "c": "c14", "s": 0, "e": 0, "sets": 3, "reps": 30, "u": "sec", "side": 1, "load": 0, "rates": [1, 3, 3, 3, 1, 1], "primary": "Hamstrings, glutes", "secondary": "Core", "good": "Hamstring strength at the knee and hip together. The ball makes the hold wobbly so the hamstring works harder.", "cue": "Lie on your back, one heel on the ball, lift your hips high and hold, other knee pulled in.", "tags": ["Strength", "Isometric", "Hamstrings", "Bodyweight"], "hidden": ["bridge", "hamstring", "isometric", "stability ball", "glute bridge"], "wk": "iso"},
+ {"id": "sl-rdl-hold", "n": "Single-leg RDL hold", "c": "c14", "s": 0, "e": 0, "sets": 3, "reps": 30, "u": "sec", "side": 1, "load": 35, "rates": [2, 4, 3, 5, 1, 1], "primary": "Hamstrings, glutes", "secondary": "Foot and ankle, core", "good": "Balance and hamstring strength. Holding the hinge on one leg loads the hamstring at length while your ankle works to stay steady.", "cue": "Hinge on one leg with the kettlebell, back leg long, hips square, hold just above where your back would round.", "tags": ["Balance", "Isometric", "Hamstrings", "Kettlebell"], "hidden": ["rdl", "isometric", "hinge", "balance", "single leg"], "wk": "iso"},
+ {"id": "band-knee-drive-hold", "n": "Banded knee drive hold", "c": "c14", "s": 0, "e": 0, "sets": 3, "reps": 30, "u": "sec", "side": 1, "load": 0, "rates": [2, 3, 3, 4, 3, 1], "primary": "Hip flexors", "secondary": "Standing leg glutes, core", "good": "Knee drive strength. Holding the knee high against a band builds the hip flexors you sprint with.", "cue": "Band around the ankle anchored behind you, drive the knee to hip height and hold, standing tall.", "tags": ["Speed", "Isometric", "Hip flexors", "Bands"], "hidden": ["hip flexor", "knee drive", "isometric", "sprint", "psoas", "band"], "wk": "iso"},
+ {"id": "ffe-split-squat", "n": "Front-foot-elevated split squat", "c": "c15", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 35, "rates": [3, 5, 3, 3, 2, 2], "primary": "Quads, glutes", "secondary": "Adductors, hip flexors", "good": "Deep single-leg strength. Raising the front foot lets the hip sink lower under load.", "cue": "Front foot on plates, kettlebell in hand, drop the back knee down and forward, drive up through the front foot.", "tags": ["Strength", "Single leg", "Hips", "Kettlebell"], "hidden": ["split squat", "lunge", "hip impingement", "deep hip", "glutes"]},
+ {"id": "wall-kb-hip-flexion", "n": "Wall-push hip flexion raises", "c": "c15", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 1, "load": 10, "rates": [2, 3, 3, 3, 3, 1], "primary": "Hip flexors", "secondary": "Core, standing glute", "good": "Hip flexor strength above 90°. Pushing into the wall keeps you tall while the knee lifts against load.", "cue": "Hands on the wall, kettlebell hanging from the foot or on the thigh, lift the knee as high as you can and lower slowly.", "tags": ["Strength", "Hip flexors", "Kettlebell"], "hidden": ["hip flexor", "knee raise", "psoas", "end range", "hip impingement"]},
+ {"id": "captain-morgan-hinge", "n": "Loaded Captain Morgan hinge", "c": "c15", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 35, "rates": [4, 3, 2, 4, 1, 1], "primary": "Glutes, hamstrings of the standing leg", "secondary": "Hip flexors, adductors", "good": "Hinging with the hip open. Hinging over one leg with the other foot up on a box trains the hip in a bent, rotated position.", "cue": "One foot up on a box, kettlebell in the opposite hand, hinge forward over the standing leg and come back up tall.", "tags": ["Mobility", "Strength", "Hips", "Kettlebell"], "hidden": ["hinge", "captain morgan", "hip mobility", "glutes", "hip impingement"]},
+ {"id": "abduction-liftoff", "n": "Standing hip abduction lift-offs", "c": "c15", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 0, "rates": [4, 3, 2, 4, 1, 1], "primary": "Glute medius, outer hip", "secondary": "Standing leg glutes, core", "good": "Active outer-hip range. Lifting the leg off a box out to the side builds strength at the edge of your range.", "cue": "Leg out to the side resting on a box, lift it off the box a few inches and hold 2 seconds, lower.", "tags": ["Mobility", "Hips", "Glutes", "Bodyweight"], "hidden": ["abduction", "lift off", "glute med", "end range", "active mobility"]},
+ {"id": "band-hinge-knee-drive", "n": "Banded hip hinge to knee drive", "c": "c15", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 0, "rates": [2, 3, 3, 4, 3, 2], "primary": "Glutes, hamstrings, hip flexors", "secondary": "Core, foot and ankle", "good": "Hip extension then flexion on one leg. Hinging back and driving the knee up trains the hips the way you run.", "cue": "Band around the ankle, hinge back on the standing leg as the other leg reaches back, then stand and drive the knee up.", "tags": ["Speed", "Balance", "Hips", "Bands"], "hidden": ["hinge", "knee drive", "sprint", "single leg", "band"]},
+ {"id": "hk-hip-mobility", "n": "Half-kneeling hip mobility", "c": "c15", "s": 0, "e": 0, "sets": 2, "reps": 8, "u": "reps", "side": 1, "load": 0, "rates": [5, 1, 2, 2, 1, 1], "primary": "Hip flexors, adductors", "secondary": "Glutes", "good": "Hip range in all directions. Rocking and shifting from half-kneeling opens the front and inside of the hip.", "cue": "Half-kneeling, hands on a box, shift your hips forward and side to side slowly.", "tags": ["Mobility", "Hips", "Bodyweight"], "hidden": ["half kneeling", "hip flexor stretch", "hip mobility", "rock"], "wk": "mob"},
+ {"id": "elevated-sl-bridge", "n": "Elevated single-leg glute bridge", "c": "c15", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 1, "load": 0, "rates": [1, 4, 3, 3, 1, 2], "primary": "Glutes, hamstrings", "secondary": "Core", "good": "Glute strength through a big range. Shoulders on a box, one foot down, lift the hips all the way up.", "cue": "Upper back on a box, band above the knees, one foot planted, drive the hips up and squeeze, lower slowly.", "tags": ["Strength", "Glutes", "Single leg", "Bodyweight"], "hidden": ["hip thrust", "glute bridge", "single leg", "glutes", "band"]},
+ {"id": "band-split-hinge-hold", "n": "Banded split-stance hinge", "c": "c16", "s": 0, "e": 0, "sets": 3, "reps": 30, "u": "sec", "side": 1, "load": 0, "rates": [2, 3, 2, 3, 1, 1], "primary": "Hamstrings (near the hip)", "secondary": "Glutes", "good": "A gentle way to load the high hamstring. Holding a small hinge in a split stance lets the tendon take load without pain.", "cue": "Split stance, band pulling at the hips, hinge a little at the front hip and hold the tension.", "tags": ["Injury prevention", "Hamstrings", "Isometric", "Bands"], "hidden": ["proximal hamstring", "high hamstring", "tendinopathy", "rehab", "hinge"], "wk": "tendon"},
+ {"id": "cable-leg-pulldown", "n": "Lying cable leg pull-down", "c": "c16", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 1, "load": 10, "rates": [2, 3, 3, 1, 1, 1], "primary": "Hamstrings, glutes (hip extension)", "secondary": "Core", "good": "High hamstring strength with a straight leg. Pulling the leg down against a cable works the hamstring at the hip.", "cue": "Lie on your back, cable cuff on the ankle, pull the straight leg down to the floor and let it rise slowly.", "tags": ["Injury prevention", "Hamstrings", "Cable"], "hidden": ["proximal hamstring", "tendinopathy", "hip extension", "cable", "rehab"], "wk": "tendon"},
+ {"id": "roller-sl-bridge", "n": "Single-leg bridge on a roller", "c": "c16", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 1, "load": 0, "rates": [1, 3, 3, 3, 1, 1], "primary": "Hamstrings, glutes", "secondary": "Core", "good": "Hamstring strength with a wobble. The foam roller makes each bridge rep less stable.", "cue": "One heel on a foam roller, lift your hips and lower slowly, keep the hips level.", "tags": ["Injury prevention", "Hamstrings", "Bodyweight"], "hidden": ["bridge", "foam roller", "proximal hamstring", "rehab", "single leg"], "wk": "tendon"},
+ {"id": "step-knee-drive-band", "n": "Banded knee drive on a step", "c": "c16", "s": 0, "e": 0, "sets": 3, "reps": 10, "u": "reps", "side": 1, "load": 0, "rates": [2, 3, 2, 4, 2, 1], "primary": "Standing glute and hamstring, hip flexors", "secondary": "Foot and ankle", "good": "Single-leg control for the hamstring side. Driving the knee up against a band while standing on a step loads the standing hip.", "cue": "Stand on a step, band around the free ankle, drive the knee up into the roller, then lower with control.", "tags": ["Injury prevention", "Balance", "Bands"], "hidden": ["knee drive", "step", "proximal hamstring", "balance", "band"], "wk": "tendon"},
+ {"id": "tire-sl-bridge", "n": "Elevated single-leg bridge hold or hop", "c": "c16", "s": 0, "e": 0, "sets": 3, "reps": 30, "u": "sec", "side": 1, "load": 0, "rates": [1, 4, 3, 3, 2, 3], "primary": "Hamstrings, glutes", "secondary": "Calves, core", "good": "More load on the hamstring tendon. Holding high, then adding small hops, builds capacity for running.", "cue": "Foot up on a tire or box, lift the hips and hold. When that's easy, add small quick hops off the foot.", "tags": ["Injury prevention", "Hamstrings", "Plyometrics"], "hidden": ["proximal hamstring", "bridge", "hop", "tendon", "plyo"], "wk": "tendon"},
+ {"id": "landmine-reverse-lunge", "n": "Landmine reverse lunge", "c": "c16", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 25, "rates": [2, 4, 3, 3, 2, 2], "primary": "Glutes, quads", "secondary": "Hamstrings, core", "good": "Loaded single-leg strength for the last stage of rehab.", "cue": "Hold the end of the landmine at your chest, step back into a lunge, drive up through the front foot.", "tags": ["Strength", "Single leg", "Landmine"], "hidden": ["lunge", "landmine", "reverse lunge", "glutes", "rehab"], "wk": "tendon"},
+ {"id": "landmine-hip-rotation", "n": "Landmine hip rotation", "c": "c17", "s": 0, "e": 0, "sets": 2, "reps": 8, "u": "reps", "side": 1, "load": 0, "rates": [4, 3, 3, 4, 2, 2], "primary": "Hip rotators, glutes", "secondary": "Obliques, core", "good": "Rotation through the hip. Turning your pelvis over a fixed leg builds strength in hip rotation.", "cue": "Bar end next to your standing leg, hinge slightly and rotate the pelvis over the hip, keep the knee still.", "tags": ["Mobility", "Hips", "Landmine"], "hidden": ["hip rotation", "internal rotation", "landmine", "pelvis", "tight hips"], "wk": "mob"},
+ {"id": "sl-plate-rotation", "n": "Single-leg hinge with rotation", "c": "c17", "s": 0, "e": 0, "sets": 3, "reps": 6, "u": "reps", "side": 1, "load": 10, "rates": [4, 3, 3, 5, 1, 1], "primary": "Glutes, hip rotators", "secondary": "Hamstrings, core", "good": "Hip rotation on one leg. Rotating the pelvis over a fixed leg every day is what made his hips feel better.", "cue": "Hinge on one leg, plate in hand, rotate your chest and pelvis down toward the standing leg and back open.", "tags": ["Mobility", "Balance", "Hips"], "hidden": ["rotation", "single leg rdl", "pelvis over femur", "internal rotation", "tight hips"], "wk": "mob"},
+ {"id": "kickstand-hinge", "n": "Kickstand hinge", "c": "c17", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 60, "rates": [3, 4, 2, 3, 1, 2], "primary": "Hamstrings, glutes", "secondary": "Lower back", "good": "A hinge with more stretch on one side. Offsetting the feet loads the back of one hip more and helps hip internal rotation.", "cue": "One foot slightly back on its toes, most weight on the front leg, push the hips back and stand tall.", "tags": ["Strength", "Hamstrings", "Barbell"], "hidden": ["rdl", "kickstand", "staggered", "hinge", "hip internal rotation"]},
+ {"id": "sled-push", "n": "Sled push", "c": "c17", "s": 0, "e": 0, "sets": 4, "reps": 20, "u": "sec", "side": 0, "load": 90, "rates": [1, 4, 3, 2, 4, 4], "primary": "Glutes, quads, calves", "secondary": "Core", "good": "Hip extension with every step. Pushing a sled loads the leg as it travels behind you, without much strain on the joints.", "cue": "Lean in, arms straight, drive each leg back powerfully and keep the steps short.", "tags": ["Power", "Speed", "Sled"], "hidden": ["sled", "push", "hip extension", "acceleration", "conditioning"]},
+ {"id": "active-pigeon", "n": "Active pigeon (squeeze, don't sag)", "c": "c18", "s": 0, "e": 0, "sets": 2, "reps": 30, "u": "sec", "side": 1, "load": 0, "rates": [5, 2, 2, 1, 1, 1], "primary": "Glutes, outer hip", "secondary": "Hip rotators", "good": "Strength in the stretch. Pressing the front shin down and squeezing turns a passive stretch into a strength exercise.", "cue": "Set up in pigeon, press the front shin and knee into the floor and squeeze the glutes, instead of relaxing into it.", "tags": ["Mobility", "Hips", "Stretch", "Bodyweight"], "hidden": ["pigeon", "stretch", "active flexibility", "contract relax", "glutes"]},
+ {"id": "atg-split-switch", "n": "ATG split squat switches", "c": "c19", "s": 0, "e": 0, "sets": 2, "reps": 20, "u": "sec", "side": 0, "load": 0, "rates": [4, 2, 2, 4, 3, 2], "primary": "Quads, hip flexors", "secondary": "Glutes, calves", "good": "Neuromuscular coordination. Switching legs from a deep knees-over-toes split trains quick control at long muscle lengths.", "cue": "Drop into a deep split with the front knee over the toes, switch legs smoothly, stay low and tall.", "tags": ["Power", "Mobility", "Knees", "Bodyweight"], "hidden": ["atg", "knees over toes", "split squat", "switch", "coordination"], "reel": "Overlay: ATG split squat switches 20 s × 2."},
+ {"id": "a-skips", "n": "A-skips", "c": "c19", "s": 0, "e": 0, "sets": 2, "reps": 25, "u": "reps", "side": 0, "load": 0, "rates": [1, 1, 2, 4, 4, 3], "primary": "Hip flexors, calves", "secondary": "Glutes, feet", "good": "Dynamic balance and running mechanics. Quick knee drive with a stiff ankle, landing under the hips.", "cue": "Skip, driving one knee up to hip height, land on the ball of the foot under you, opposite arm drives.", "tags": ["Speed", "Running", "Balance", "Bodyweight"], "hidden": ["a skip", "sprint drill", "running drill", "knee drive", "warm up"], "reel": "Overlay: A-skips 25 × 2."},
+ {"id": "sumo-pulses", "n": "Sumo squat pulses", "c": "c19", "s": 0, "e": 0, "sets": 2, "reps": 10, "u": "reps", "side": 0, "load": 25, "rates": [3, 3, 2, 2, 1, 1], "primary": "Glutes, adductors", "secondary": "Quads", "good": "Hip and glute connection. Small pulses at the bottom of a wide squat keep tension on the inner thigh and glutes.", "cue": "Wide stance, toes out, dumbbell between the legs, sink low and pulse a few inches up and down.", "tags": ["Strength", "Hips", "Adductors", "Dumbbells"], "hidden": ["sumo", "pulse", "inner thigh", "adductor", "glute"], "reel": "Overlay: Sumo pulses 10 × 2. Weight is a suggestion."},
+ {"id": "bulgarian-hops", "n": "Bulgarian split squat hops", "c": "c19", "s": 0, "e": 0, "sets": 2, "reps": 6, "u": "reps", "side": 1, "load": 0, "rates": [1, 3, 2, 4, 4, 5], "primary": "Quads, glutes", "secondary": "Calves, hamstrings", "good": "Single-leg power. Exploding off the front leg with the back foot on a bench builds one-leg drive.", "cue": "Back foot on a bench, sink into a split squat, drive up hard so the front foot leaves the floor, land softly.", "tags": ["Power", "Single leg", "Plyometric", "Bench"], "hidden": ["bulgarian", "hop", "jump", "single leg power", "plyo"], "reel": "Overlay: Bulgarian hops 6 × 2 per side."},
+ {"id": "step-up-jumps", "n": "Alternating step-up jumps", "c": "c19", "s": 0, "e": 0, "sets": 2, "reps": 10, "u": "reps", "side": 0, "load": 0, "rates": [1, 2, 2, 3, 5, 5], "primary": "Calves, Achilles, quads", "secondary": "Glutes", "good": "Achilles stiffness and spring. Fast foot switches on a box teach the ankle to bounce.", "cue": "One foot on a low box, jump and switch feet in the air, land on the balls of the feet, stay quick.", "tags": ["Power", "Speed", "Plyometric", "Box"], "hidden": ["step up jump", "box switch", "achilles", "plyo", "reactive"], "reel": "Overlay: Alternating step-up jumps 10 × 2."},
+ {"id": "cat-cow", "n": "Cat-cow", "c": "c20", "s": 0, "e": 0, "sets": 2, "reps": 8, "u": "reps", "side": 0, "load": 0, "rates": [4, 1, 2, 1, 1, 1], "primary": "Spine (back and abs)", "secondary": "Hips, shoulders", "good": "Easy spine mobility. Rounding and arching through the whole back loosens up the trunk.", "cue": "On hands and knees, round your back up while tucking the chin, then let the belly drop and look up. Move slowly.", "tags": ["Mobility", "Back", "Bodyweight", "Warm up"], "hidden": ["cat cow", "spine", "yoga", "back mobility", "warm up"], "wk": "mob"},
+ {"id": "downdog-plank", "n": "Downward dog to plank", "c": "c20", "s": 0, "e": 0, "sets": 2, "reps": 8, "u": "reps", "side": 0, "load": 0, "rates": [4, 2, 3, 1, 1, 1], "primary": "Hamstrings, calves, shoulders", "secondary": "Core", "good": "Flow from a stretch into a plank. Opens the back of the legs and shoulders, then braces the core.", "cue": "From plank, push your hips up and back into downward dog, heels toward the floor, then roll forward to plank.", "tags": ["Mobility", "Core", "Bodyweight", "Warm up"], "hidden": ["down dog", "downward dog", "plank", "yoga", "hamstring stretch"], "wk": "mob"},
+ {"id": "deep-squat-hold", "n": "Deep squat hold", "c": "c22", "s": 0, "e": 0, "sets": 1, "reps": 120, "u": "sec", "side": 0, "load": 0, "rates": [5, 2, 2, 3, 1, 1], "primary": "Hips, ankles, quads", "secondary": "Lower back, adductors", "good": "Deep squat restoration. Sitting actively at the bottom of a squat rebuilds hip and ankle range and eases the low back.", "cue": "Feet a little wider than hips, sink as low as you can with heels down, chest up, hold actively. Next week add a light weight and sit at the bottom, then lift up a little and contract out of it.", "tags": ["Mobility", "Hips", "Low back", "Bodyweight"], "hidden": ["deep squat", "squat hold", "resting squat", "asian squat", "ankle mobility", "low back"], "reel": "Hold for 2 minutes at body weight, then add weight the next week."},
+ {"id": "trx-lean-back", "n": "Kneeling suspension lean-back", "c": "c21", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 0, "load": 0, "rates": [3, 3, 3, 1, 1, 1], "primary": "Quads (reverse Nordic)", "secondary": "Hip flexors, core", "good": "Quad and knee strength at long length. Leaning back from kneeling with straps for help is an assisted reverse Nordic.", "cue": "Kneel tall holding the straps, squeeze the glutes and lean back slowly with a straight line from knees to head, then come back up.", "tags": ["Strength", "Knees", "Quads", "Suspension trainer"], "hidden": ["trx", "reverse nordic", "quad", "knee pain", "lean back"]},
+ {"id": "box-knee-forward", "n": "Box knee-forward lunge stretch", "c": "c21", "s": 0, "e": 0, "sets": 2, "reps": 8, "u": "reps", "side": 1, "load": 0, "rates": [5, 2, 1, 2, 1, 1], "primary": "Ankle, calf, hip flexors (back leg)", "secondary": "Quads", "good": "Knee and ankle range. Driving the front knee past the toes with the heel flat on the box, back leg straight.", "cue": "Front foot on a box, back leg straight, drive the knee forward over the toes keeping the heel flat, then press back.", "tags": ["Mobility", "Knees", "Ankles", "Box"], "hidden": ["knees over toes", "ankle mobility", "dorsiflexion", "hip flexor", "box stretch"], "wk": "mob"},
+ {"id": "hk-windmill", "n": "Half-kneeling kettlebell windmill", "c": "c21", "s": 0, "e": 0, "sets": 2, "reps": 6, "u": "reps", "side": 1, "load": 12, "rates": [4, 3, 4, 3, 1, 1], "primary": "Obliques, hips", "secondary": "Shoulders, hamstrings", "good": "Shoulders and hips get more mobile, with better control. Hinging sideways under a bell trains both at once.", "cue": "Half-kneeling, bell locked out overhead, eyes on the bell, hinge sideways to put the other hand on the floor, come back up.", "tags": ["Mobility", "Core", "Hips", "Kettlebell"], "hidden": ["windmill", "kettlebell", "shoulder mobility", "obliques", "hip hinge"]},
+ {"id": "offset-deadlift", "n": "Offset kettlebell deadlift", "c": "c21", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 24, "rates": [2, 4, 4, 3, 1, 2], "primary": "Hamstrings, glutes", "secondary": "Obliques, lower back", "good": "Hamstrings get stronger and the trunk learns to stay square with weight on one side.", "cue": "One kettlebell by one foot, hinge to grab it, stand up tall without leaning to the bell side.", "tags": ["Strength", "Hinge", "Core", "Kettlebell"], "hidden": ["offset", "suitcase deadlift", "kettlebell deadlift", "hamstring", "anti lateral flexion"]},
+ {"id": "kb-renegade-row", "n": "Kettlebell renegade row", "c": "c21", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 16, "rates": [1, 4, 5, 3, 1, 1], "primary": "Upper back, lats", "secondary": "Abs, obliques", "good": "Back and abs get stronger and better at resisting rotation.", "cue": "Wide stance, one hand on a kettlebell on the floor, row the other bell to your hip without twisting the hips.", "tags": ["Strength", "Core", "Back", "Kettlebell"], "hidden": ["renegade row", "anti rotation", "row", "kettlebell", "core"]},
+ {"id": "leg-ext-hip-ir", "n": "Seated hip internal rotation (leg extension machine)", "c": "c23", "s": 0, "e": 0, "sets": 3, "reps": 12, "u": "reps", "side": 0, "load": 20, "rates": [4, 3, 1, 1, 1, 1], "primary": "Hip internal rotators", "secondary": "Glute medius, adductors", "good": "Strong hip internal rotation with gear every gym has. Training the rotators directly does more than passive stretching.", "cue": "Sit on a leg extension with the shin pad on the outside of your lower legs, knees together, swing the feet outward against the pad and return slowly.", "tags": ["Strength", "Hips", "Machine", "Injury prevention"], "hidden": ["internal rotation", "hip ir", "leg extension", "machine", "rotators"]}
+];
+const SETS=[
+ {id:"set-tendon",n:"Speed and injury-proofing",c:"c2",s:0,e:9,ex:["hip-flexor-raise","copenhagen","nordic"],rates:[2,4,4,2,4,3],
+  good:"Faster, sturdier legs. Strong hip flexors, inner thighs and hamstrings drive sprinting and cutting, and they're the spots that usually get strained. Do it twice a week.",tags:["Speed","Injury prevention","Athletic"]},
+ {id:"set-hips",n:"Hip mobility",c:"c3",s:0,e:16.6,ex:["pigeon-lunge","fig4-deadlift","cossack-squat","couch-stretch"],rates:[5,3,2,4,2,1],
+  good:"Hips that move and feel strong. Each move strengthens your hip at the end of its range instead of only stretching.",tags:["Mobility","Hips","Runners"]},
+ {"id": "set-runner-legs", "n": "Leg day for runners", "c": "c5", "s": 0, "e": 0, "ex": ["bulgarian-split-squat", "copenhagen-raise", "hip-abduction", "sl-rdl", "pogo-jumps", "peterson-stepdown", "iso-lunge-hold", "band-hip-flexion", "bent-knee-calf-raise", "tibialis-raise"], "rates": [2, 4, 3, 4, 4, 3], "good": "Legs built for running. Single-leg strength, knee and hip control, strong calves and shins, plus quick force. Pick a few each session.", "tags": ["Runners", "Strength", "Injury prevention"]},
+ {"id": "set-hip-flow", "n": "10-minute hip mobility", "c": "c6", "s": 0, "e": 0, "ex": ["hip-cars", "lunge-reach-ham", "fig4-glides", "quadruped-hip-flow", "adductor-rockback", "worlds-greatest"], "rates": [5, 1, 2, 2, 1, 1], "good": "Hips that move freely. Six controlled moves for hips, hamstrings, groin and upper back in about 10 minutes.", "tags": ["Mobility", "Hips", "Warm up"]},
+ {"id": "set-eccentric-hf", "n": "Eccentric hip flexors", "c": "c8", "s": 0, "e": 0, "ex": ["couch-stretch", "db-lunge-hover", "lunge-knee-lowers", "lean-back-lunge"], "rates": [4, 3, 2, 3, 2, 1], "good": "Hip flexors that aren't always tight. Strengthens them while they lengthen, instead of only stretching.", "tags": ["Mobility", "Hip flexors", "Hips"]},
+ {"id": "set-snapping-hip", "n": "Snapping hip fix", "c": "c9", "s": 0, "e": 0, "ex": ["long-sit-leg-raise", "hk-hip-flexor-db", "hip-flexor-plank"], "rates": [3, 3, 4, 3, 2, 1], "good": "A hip that stops popping. Builds end-range hip flexor strength and core control of the pelvis. Do it consistently, not once.", "tags": ["Hip flexors", "Injury prevention", "Core"]},
+ {"id": "set-it-band", "n": "IT band pain fix", "c": "c10", "s": 0, "e": 0, "ex": ["long-sit-leg-raise", "supine-pigeon", "knee-bend-pulses", "barbell-step-up", "bulgarian-split-squat"], "rates": [3, 3, 2, 3, 2, 2], "good": "Runner's IT band pain. Hip flexor strength, outer hip length and outer knee strength first, then step-ups and split squats to rebuild.", "tags": ["Runners", "Injury prevention", "Knees", "Hips"]},
+ {"id": "set-9090-hips", "n": "Tight hips, strength first", "c": "c11", "s": 0, "e": 0, "ex": ["ir-9090-hold", "ir-9090-lift", "ir-9090-kickout"], "rates": [4, 2, 2, 2, 1, 1], "good": "Hips that stay loose. Strengthen the hip in 90/90 for 30 s each, then stretch while the muscles feel pumped.", "tags": ["Mobility", "Hips", "Injury prevention"]},
+ {"id": "set-low-back", "n": "Lower back for sprinters", "c": "c13", "s": 0, "e": 0, "ex": ["alt-superman", "superman", "bird-dog", "back-extension", "reverse-hyper"], "rates": [1, 3, 4, 2, 1, 1], "good": "A stronger lower back. Five moves for back, glutes and hamstrings so your form holds when you're tired.", "tags": ["Core", "Lower back", "Strength"]},
+ {"id": "set-isometrics", "n": "Isometrics for healthy joints", "c": "c14", "s": 0, "e": 0, "ex": ["wall-sit-db", "split-squat-hold", "copenhagen", "sl-bridge-ball-hold", "sl-rdl-hold", "band-knee-drive-hold", "iso-lunge-hold"], "rates": [2, 4, 3, 3, 1, 1], "good": "Strong, pain-free joints. Holds for the quads, groin, hamstrings and hip flexors, good for rebuilding after injury.", "tags": ["Isometric", "Strength", "Injury prevention"]},
+ {"id": "set-strong-hips", "n": "Strong hips, even with impingement", "c": "c15", "s": 0, "e": 0, "ex": ["ffe-split-squat", "cossack-squat", "wall-kb-hip-flexion", "captain-morgan-hinge", "abduction-liftoff", "band-hinge-knee-drive", "hk-hip-mobility", "elevated-sl-bridge"], "rates": [4, 4, 3, 3, 2, 2], "good": "Hips you train, not just stretch. Strength, mobility and control in every direction.", "tags": ["Hips", "Strength", "Mobility"]},
+ {"id": "set-high-ham", "n": "High hamstring rehab", "c": "c16", "s": 0, "e": 0, "ex": ["band-split-hinge-hold", "cable-leg-pulldown", "roller-sl-bridge", "step-knee-drive-band", "tire-sl-bridge", "landmine-reverse-lunge"], "rates": [2, 3, 3, 3, 2, 2], "good": "High hamstring pain that keeps coming back. Builds tendon load tolerance step by step, from holds to hops.", "tags": ["Injury prevention", "Hamstrings", "Rehab"]},
+ {"id": "set-hip-principles", "n": "Tight hips: what actually helped", "c": "c17", "s": 0, "e": 0, "ex": ["landmine-hip-rotation", "sl-plate-rotation", "kickstand-hinge", "sled-push"], "rates": [4, 3, 3, 3, 2, 2], "good": "Hips that stop feeling tight. Daily rotation, offset hinges and more hip extension instead of forcing end ranges.", "tags": ["Hips", "Mobility", "Strength"]},
+ {"id": "set-explosive", "n": "Explosive lower body", "c": "c19", "s": 0, "e": 0, "ex": ["atg-split-switch", "a-skips", "pogo-jumps", "sumo-pulses", "bulgarian-hops", "step-up-jumps"], "rates": [2, 3, 2, 4, 4, 5], "good": "Springy, coordinated legs. The reel says to think about intention, not obsessing over reps and sets.", "tags": ["Power", "Speed", "Plyometric"]},
+ {"id": "set-mobility-scratch", "n": "Mobility from scratch", "c": "c20", "s": 0, "e": 0, "ex": ["worlds-greatest", "fig4-glides", "deep-squat-hold", "cat-cow", "lunge-reach-ham", "downdog-plank"], "rates": [5, 1, 2, 2, 1, 1], "good": "A beginner mobility routine for the whole body, six moves you can do anywhere.", "tags": ["Mobility", "Beginner", "Warm up"]},
+ {"id": "set-weekly-hips", "n": "Hips, knees and trunk every week", "c": "c21", "s": 0, "e": 0, "ex": ["trx-lean-back", "box-knee-forward", "copenhagen", "hk-windmill", "offset-deadlift", "kb-renegade-row"], "rates": [4, 4, 4, 3, 1, 1], "good": "Fewer aches from the hips to the low back. Weekly moves for quads, knees, groin, hips, hamstrings and a trunk that resists rotation.", "tags": ["Hips", "Core", "Strength"]}
+];
+/* where each default comes from; the reels themselves give no sets or reps */
+const WHY={
+ "copenhagen":"Holds of 15–30 s are the usual starting point in rehab guides. The groin-injury studies (Harøy 2019) used slow reps instead, 1 set per side, building from about 3–5 to 12–15 reps over 8 weeks.",
+ "nordic":"Low volume works: studies found 2 sets of 4–6 reps, 1–2 times a week, builds hamstring strength about as well as the old 3 × 12-10-8 protocol (Presland 2018, Cuthbert 2020).",
+ "couch-stretch":"ACSM: hold a stretch 10–30 s and repeat to about 60 s total per muscle, so 2 × 30 s each side.",
+ "pigeon-lunge":"A mobility drill: a few slow controlled reps, 2 sets, is the usual coaching dose.",
+ "hip-cars":"Mobility drills: a few slow, controlled reps per side, 2 rounds, is the usual coaching dose. The reel says the whole flow takes about 10 minutes.","iso":"Isometric holds: tendon studies (Rio 2015) used 5 × 45 s near max effort, and general guidance is 2–5 holds of 20–45 s. 3 × 30 s is a moderate start.","tendon":"Tendon rehab (proximal hamstring guides, Goom 2016): start with holds and slow controlled reps, about 3 × 8–12, adding load every week or two as pain allows.","mob":"Mobility drills: a few slow, controlled reps per side, 2 rounds, is the usual coaching dose.","_":"General strength guidance (ACSM): 2–4 sets of 6–12 reps, 2–3 times a week, near the point where you could only do 1–2 more."};
+const why=id=>WHY[id]||WHY[(exById0[id]||{}).wk]||WHY._;
+/* ---------- Instagram imports: share sheet + paste a link ---------- */
+function igCode(s){const m=String(s||"").match(/instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([\w-]{5,})/i);return m?m[1]:null}
+function igUrl(c){return `https://www.instagram.com/reel/${c}/`}
+function igEmbed(c,cap){return `https://www.instagram.com/p/${c}/embed/${cap?"captioned/":""}`}
+const BUILT=Object.fromEntries(Object.values(SRC).map(s=>[igCode(s[1]),s[0]]));
+const IMP_KEY="workout-imports-v1";
+let IMP=[];try{IMP=JSON.parse(localStorage.getItem(IMP_KEY))||[]}catch(e){}
+const saveImp=()=>{try{localStorage.setItem(IMP_KEY,JSON.stringify(IMP))}catch(e){}};
+const TAGR={Mobility:0,Strength:1,Core:2,Balance:3,Speed:4,Power:5};
+const TAGS=["Mobility","Strength","Speed","Power","Core","Balance","Hips","Legs","Hamstrings","Glutes","Upper body","Injury prevention","Warm-up","Bodyweight","Kettlebell","Dumbbell","Box","Bench"];
+function impEx(m){
+  SRC["ig-"+m.code]=[(m.by||"instagram").replace(/^@/,""),igUrl(m.code)];
+  const kinds=m.tags.filter(t=>t in TAGR);
+  return {id:"ig-"+m.code,ig:m.code,n:m.n,c:"ig-"+m.code,sets:m.sets,reps:m.reps,u:m.u,side:m.side?1:0,load:m.load||0,
+    rates:[0,1,2,3,4,5].map(i=>kinds.some(t=>TAGR[t]===i)?3:1),primary:m.primary||"Not filled in yet",secondary:m.secondary||"Not filled in yet",
+    good:(kinds.length?kinds.join(", "):"Saved from Instagram")+". "+(m.note||""),cue:m.note||"Watch the reel for form.",
+    tags:m.tags.length?m.tags:["Saved"],hidden:[m.by||"",m.note||""],mine:1};
+}
+const mineSaved=()=>IMP.filter(m=>m.status==="saved"&&!BUILT[m.code]);
+EX.unshift(...mineSaved().map(impEx));
+
+exById0=Object.fromEntries(EX.map(x=>[x.id,x]));const exById=Object.fromEntries(EX.map(x=>[x.id,x])),setById=Object.fromEntries(SETS.map(x=>[x.id,x]));
+/* custom activities: Nathan's own, with his own fields (incline, speed, time, heart rate...) */
+const CKEY="workout-custom-v1";
+let CUS=[];try{CUS=JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){}
+const saveCus=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CUS))}catch(e){}};
+const isCu=id=>String(id).startsWith("cu-");
+const cuEx=c=>({id:c.id,n:c.n,custom:true,fields:c.fields,sets:1,reps:0,u:"reps",side:0,load:0,cue:"Your own activity.",tags:[],hidden:[],rates:[0,0,0,0,0,0]});
+CUS.forEach(c=>exById[c.id]=cuEx(c));
+const fmtV=v=>{v=+v||0;return Number.isInteger(v)?String(v):v.toFixed(1)};
+const cuSum=e=>e.fields.length?e.fields.map(f=>`${f.k} ${fmtV(f.v)}${f.u?(f.u==="%"?"":" ")+f.u:""}`).join(" · "):"No fields yet";
+const PRESET=[["Incline","%",12],["Speed","mph",3],["Time","min",30],["Heart rate","bpm",140],["Distance","mi",1],["Calories","kcal",200],["Resistance","level",5]];
+const stepFor=f=>/speed|distance|pace/i.test(f.k)||/^(mi|km|mph|kph|km\/h)$/i.test(f.u)?0.1:/incline/i.test(f.k)?0.5:/calor/i.test(f.k)?5:1;
+const cuTile=(id,big)=>{const e=exById[id]||{n:"?"};return `<div class="cut${big?" big":""}" aria-hidden="true"><span>${esc(e.n.split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase())}</span>${big?`<small>${esc(e.n)}</small>`:""}</div>`};
+
+const setOf=id=>SETS.find(s=>s.ex.includes(id));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="workout-feed-v3";
+let list=[],logs={},day=null;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){list=s.list||list;logs=s.logs||{};day=s.day||null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({list,logs,day}))}catch(e){}};
+const meter=v=>`<div class="m">${[1,2,3,4,5].map(i=>`<i class="${i<=v?"f":""}"></i>`).join("")}</div>`;
+const rx=e=>e.custom?cuSum(e):`${e.sets} × ${e.reps}${e.u==="sec"?" s":""}${e.side?" each side":""}`;
+const has=k=>k.startsWith("set:")?setById[k.slice(4)].ex.every(i=>list.includes("ex:"+i)):list.includes(k);
+
+const vid=(id,extra="")=>exById[id]&&exById[id].ig?`<div class="igbox"><iframe src="${igEmbed(exById[id].ig)}" loading="lazy" scrolling="no" title="Instagram reel"></iframe></div>`:isCu(id)?cuTile(id,true):`<video src="ex/${id}.mp4" poster="ex/${id}.jpg" muted playsinline loop ${extra}></video>`;
+const thumb=id=>exById[id]&&exById[id].ig?igThumb(exById[id].ig):isCu(id)?cuTile(id):`<img src="ex/${id}.jpg" alt="" loading="lazy">`;
+const good=g=>{const i=g.indexOf(". ");return `<b>Good for: ${esc(i<0?g:g.slice(0,i))}.</b> ${esc(i<0?"":g.slice(i+2))}`};
+
+const play=v=>{if(!v)return;const p=v.play();if(p)p.catch(()=>{})};
+
+/* today's list is a flat list of exercises ("ex:id"); a set adds or removes all of its moves */
+const keysOf=k=>k.startsWith("set:")?setById[k.slice(4)].ex.map(i=>"ex:"+i):[k];
+function toggle(k){const ks=keysOf(k);list=has(k)?list.filter(x=>!ks.includes(x)):[...list,...ks.filter(x=>!list.includes(x))];save();refresh()}
+function addLabel(b){const k=b.dataset.add,on=has(k);b.classList.toggle("in",on);b.setAttribute("aria-pressed",on);
+  if(b.classList.contains("plus"))b.textContent=on?"✓":"+";
+  else if(b.classList.contains("just"))b.textContent=on?"✓ Added":"+ Add just this one";
+  else b.textContent=on?"✓ In today's list":(k.startsWith("set:")?"+ Add whole set":"+ Add to today")}
+function refresh(){
+  document.querySelectorAll("[data-add]").forEach(addLabel);
+  const n=todayEx().length;
+  $("ct").hidden=!n;$("ct").textContent=n;
+  if(!$("today").hidden)renderToday();
+}
+
+/* feeds */
+let mode="ex",io,ff="All";
+/* feed filter chips: training type uses the 1-5 ratings (3+), body areas and equipment use the card text */
+const exText=e=>[e.n,...e.tags,...e.hidden,e.primary,e.secondary].join(" ").toLowerCase();
+const FF=[["All",()=>true],["Mobility",(r)=>r[0]>=3],["Strength",(r)=>r[1]>=3],["Power",(r)=>r[5]>=3],["Speed",(r)=>r[4]>=3],["Core",(r)=>r[2]>=3],["Balance",(r)=>r[3]>=3],
+  ["Hips",(r,t)=>/hip|glute|adductor|groin/.test(t)],["Hamstrings",(r,t)=>/hamstring/.test(t)],["Knees",(r,t)=>/knee|quad/.test(t)],["Lower back",(r,t)=>/lower back|low back|spine|lumbar|si joint|back extension|superman|reverse hyper|trunk/.test(t)],["No equipment",(r,t,tags)=>tags.includes("Bodyweight")]];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$("ff").innerHTML=FF.map(([n])=>`<button type="button" class="${n==="All"?"on":""}" data-ff="${n}" aria-pressed="${n==="All"}">${n}</button>`).join("");
+$("ff").addEventListener("click",e=>{const b=e.target.closest("[data-ff]");if(!b)return;ff=b.dataset.ff===ff&&ff!=="All"?"All":b.dataset.ff;
+  document.querySelectorAll("#ff button").forEach(x=>{x.classList.toggle("on",x.dataset.ff===ff);x.setAttribute("aria-pressed",x.dataset.ff===ff)});renderFeed()});
+function renderFeed(){
+  const fn=(FF.find(f=>f[0]===ff)||FF[0])[1];
+  const okEx=e=>fn(e.rates,exText(e),e.tags),okSet=s=>fn(s.rates,[s.n,...s.tags,...s.ex.map(i=>exText(exById[i]))].join(" ").toLowerCase(),[...s.tags,...s.ex.flatMap(i=>exById[i].tags)]);
+  const items=shuffle(mode==="ex"?EX.filter(okEx).map(e=>({k:"ex:"+e.id,v:e.id,t:e.n,by:SRC[e.c][0],line:`${rx(e)}${e.load?` · ${e.load} lb`:""}`,tags:e.tags,from:setOf(e.id)}))
+    :SETS.filter(okSet).map(s=>({k:"set:"+s.id,v:s.id,t:s.n,by:SRC[s.c][0],line:s.ex.map(i=>exById[i].n).join(" · "),tags:s.tags,count:s.ex.length})));
+  $("feed").innerHTML=items.map((it,i)=>`<article class="post">${vid(it.v,`preload="${i<2?"auto":"metadata"}"`)}
+    <div class="shade"></div>${i===0?'<div class="swipe" style="top:calc(118px + env(safe-area-inset-top,0px))">Swipe up for more ↑</div>':""}
+    <div class="txt">${it.count?`<span class="kind">SET · ${it.count} EXERCISES</span>`:""}<div class="by">@${esc(it.by)}${it.from?` · part of ${esc(it.from.n)}`:""}</div><h2>${esc(it.t)}</h2>
+    <p class="ex">${esc(it.line)}</p><div class="pills">${it.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>
+    <div class="acts"><button type="button" class="add" data-add="${it.k}"></button><button type="button" class="info" data-info="${it.k}">Details</button></div></div></article>`).join("")||`<div class="noff"><b>No ${mode==="ex"?"exercises":"sets"} for ${esc(ff)} yet</b><span>Pick another filter, or save more reels.</span></div>`;
+  $("feed").scrollTop=0;
+  if(io)io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector("video");if(e.isIntersecting&&!$("feed").hidden)play(v);else if(v)v.pause()}),{threshold:.6});
+  document.querySelectorAll(".post").forEach(p=>io.observe(p));
+  refresh();
+}
+$("seg").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||b.dataset.f===mode)return;mode=b.dataset.f;
+  document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b));renderFeed()});
+
+/* details sheet */
+const rateBlock=r=>`<div class="rate">${R.map((n,i)=>`<span>${n}</span>${meter(r[i])}<span class="v">${r[i]}/5</span>`).join("")}</div>`;
+function details(k){
+  const [kind,id]=k.split(/:(.*)/);let h;if(isCu(id)){cuEdit(id);return}
+  if(kind==="set"){const s=setById[id];
+    h=`<h3>${esc(s.n)}</h3><p class="soft">Set of ${s.ex.length} from <a class="src" href="${SRC[s.c][1]}">@${esc(SRC[s.c][0])} on Instagram</a></p>
+    <h4>How it rates</h4>${rateBlock(s.rates)}<p class="good">${good(s.good)}</p>
+    <h4>Exercises</h4>${s.ex.map(i=>{const e=exById[i];return `<div class="exrow"><button type="button" class="open" data-info="ex:${e.id}" aria-label="Details for ${esc(e.n)}">${thumb(e.id)}</button>
+      <div><button type="button" class="open" data-info="ex:${e.id}"><b>${esc(e.n)}</b></button><small>${rx(e)}${e.load?` · ${e.load} lb`:""} · ${esc(e.cue)}</small><button type="button" class="just" data-add="ex:${e.id}"></button></div></div>`}).join("")}
+    <button type="button" class="big" data-add="set:${s.id}"></button>`;
+  }else{const e=exById[id],s=setOf(id);
+    h=`<h3>${esc(e.n)}</h3><p class="soft">From <a class="src" href="${SRC[e.c][1]}">@${esc(SRC[e.c][0])} on Instagram</a></p>
+    ${s?`<p class="from">Part of the <button type="button" data-info="set:${s.id}">${esc(s.n)}</button> set</p>`:""}
+    ${e.ig?`<div class="igcap"><iframe src="${igEmbed(e.ig,1)}" title="Instagram reel"></iframe></div><button type="button" class="next" data-review="${e.ig}">Edit this card</button>`:`<div style="border-radius:16px;overflow:hidden;background:#000;margin:10px 0;aspect-ratio:9/12">${vid(e.id,'autoplay preload="auto" style="width:100%;height:100%;object-fit:cover"')}</div>`}
+    <p><b>${rx(e)}</b>${e.load?` · ${e.load} lb`:" · bodyweight"}</p><p class="soft">${esc(e.cue)}</p>
+    ${e.mine?`<p class="why">You entered these numbers. Send the link to Claude for research-based ones and a trimmed clip.</p>`:`<p class="why"><b>Where these numbers come from:</b> ${e.reel?`the reel: ${esc(e.reel)}`:e.c==="c5"?"the reel: the creator suggests 2–3 sets of 8–15 reps for strength moves, and fewer, quality reps for jumps.":`the reel doesn't say, so this is a suggestion. ${esc(why(e.id))}`}</p>`}
+    <h4>Your progress</h4>${progTip(e.id,false)}${(()=>{const H=histOf(e.id);return H.length?`<div class="hl">${H.map(x=>`<div><span>${fmtDay(x.t)}</span><small>${setsLine(x)}</small></div>`).join("")}</div>`:""})()}
+    <h4>Primary muscles</h4><p>${esc(e.primary)}</p><h4>Secondary muscles</h4><p class="soft">${esc(e.secondary)}</p>
+    <h4>How it rates</h4>${rateBlock(e.rates)}<p class="good">${good(e.good)}</p>
+    <button type="button" class="big" data-add="ex:${e.id}"></button>`;
+  }
+  $("sheetBody").innerHTML=`<button class="close" type="button" id="x" aria-label="Close">✕</button>`+h;
+  $("sheet").hidden=false;$("sheetBody").scrollTop=0;refresh();$("x").focus();
+  document.querySelectorAll("#feed video").forEach(v=>v.pause());
+  const sv=$("sheetBody").querySelector("video[autoplay]");if(sv)play(sv);
+}
+const closeSheet=()=>{$("sheet").hidden=true;$("sheetBody").innerHTML="";if(!$("feed").hidden){const p=[...document.querySelectorAll(".post")].find(p=>Math.abs(p.getBoundingClientRect().top)<innerHeight/2);if(p)play(p.querySelector("video"))}};
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.id==="x")closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-add]");if(a&&!a.closest("#today")){toggle(a.dataset.add);return}
+  const i=e.target.closest("[data-info]");if(i)details(i.dataset.info);
+});
+
+/* custom activity editor (opened from Search, or Edit fields in a workout) */
+let cuDraft=null,cuDelArm=false;
+function cuEdit(id){const c=id?CUS.find(x=>x.id===id):null;cuDraft=c?{id:c.id,n:c.n,fields:c.fields.map(f=>({...f}))}:{id:null,n:"",fields:[]};cuDelArm=false;cuRender();
+  $("sheet").hidden=false;$("sheetBody").scrollTop=0;const n=$("cuName");if(n&&!cuDraft.n)n.focus()}
+function cuRead(){const n=$("cuName");if(!n)return;cuDraft.n=n.value;cuDraft.fields=[...document.querySelectorAll("#cuFields .cf")].map(r=>({k:r.querySelector(".ck").value,v:+cuDraft.fields[+r.dataset.i]?.v||0,u:r.querySelector(".cun").value}))}
+function cuRender(){const d=cuDraft,used=d.fields.map(f=>f.k.toLowerCase());
+  $("sheetBody").innerHTML=`<button class="close" type="button" id="x" aria-label="Close">✕</button><h3>${d.id?"Edit activity":"Custom activity"}</h3>
+  <p class="soft">Anything that isn't a reel: treadmill, bike, a run, a class. Name it, then pick what you want to track.</p>
+  <label class="fl"><span>Activity</span><input id="cuName" class="q" value="${esc(d.n)}" placeholder="Incline treadmill" autocomplete="off"></label>
+  <h4>What you track</h4>
+  <div id="cuFields">${d.fields.length?`<div class="cfh"><span>Name</span><span>Start at</span><span>Unit</span><span></span></div>`:""}${d.fields.map((f,i)=>`<div class="cf" data-i="${i}"><input class="ck" value="${esc(f.k)}" placeholder="Name" aria-label="Field name"><div class="stp cvp"><span class="ch l" aria-hidden="true">‹</span><div class="val" tabindex="0" role="spinbutton" aria-label="${esc(f.k||"Field")} starting value, drag left or right" aria-valuenow="${+f.v||0}" data-cv="${i}"><b>${fmtV(f.v)}</b></div><span class="ch r" aria-hidden="true">›</span></div><input class="cun" value="${esc(f.u)}" placeholder="unit" aria-label="${esc(f.k||"Field")} unit"><button type="button" class="x" data-cdel="${i}" aria-label="Remove ${esc(f.k||"field")}">✕</button></div>`).join("")||`<p class="soft">Nothing yet. Tap the ones you want below, or make your own.</p>`}</div>
+  <div class="chips cuchips">${PRESET.filter(p=>!used.includes(p[0].toLowerCase())).map(p=>`<button type="button" class="chip" data-cpre="${p[0]}">+ ${p[0]}</button>`).join("")}<button type="button" class="chip" data-cpre="">+ Your own</button></div>
+  <button type="button" class="big" id="cuSave">${d.id?"Save":"Save and add to today"}</button>
+  ${d.id?`<button type="button" class="rm cudel" id="cuDel">${cuDelArm?"Tap again to delete":"Delete activity"}</button>`:""}
+  <p class="toast" id="cuMsg" aria-live="polite"></p>`}
+$("sheetBody").addEventListener("click",e=>{if(!cuDraft||!$("cuName"))return;
+  const p=e.target.closest("[data-cpre]");if(p){cuRead();const pr=PRESET.find(x=>x[0]===p.dataset.cpre);cuDraft.fields.push(pr?{k:pr[0],u:pr[1],v:pr[2]}:{k:"",u:"",v:0});cuRender();
+    const ins=document.querySelectorAll("#cuFields .cf");const last=ins[ins.length-1];if(last&&!pr)last.querySelector(".ck").focus();return}
+  const dl=e.target.closest("[data-cdel]");if(dl){cuRead();cuDraft.fields.splice(+dl.dataset.cdel,1);cuRender();return}
+  if(e.target.id==="cuDel"){if(!cuDelArm){cuDelArm=true;e.target.textContent="Tap again to delete";return}
+    const id=cuDraft.id;CUS=CUS.filter(c=>c.id!==id);saveCus();list=list.filter(k=>k!=="ex:"+id);delete logs[id];save();delete exById[id];cuDraft=null;closeSheet();search();refresh();return}
+  if(e.target.id==="cuSave"){cuRead();const d=cuDraft;d.n=d.n.trim();d.fields=d.fields.filter(f=>f.k.trim()).map(f=>({k:f.k.trim(),u:f.u.trim(),v:f.v}));
+    if(!d.n){$("cuMsg").textContent="Give it a name first, like Incline treadmill.";$("cuName").focus();return}
+    let isNew=!d.id;if(isNew){d.id="cu-"+Date.now().toString(36);CUS.push({id:d.id,n:d.n,fields:d.fields})}else{const c=CUS.find(x=>x.id===d.id);c.n=d.n;c.fields=d.fields}
+    saveCus();exById[d.id]=cuEx(CUS.find(x=>x.id===d.id));delete logs[d.id];
+    if(isNew&&!list.includes("ex:"+d.id))list.push("ex:"+d.id);save();cuDraft=null;closeSheet();search();refresh();return}
+});
+$("newCu").addEventListener("click",()=>cuEdit(null));
+/* drag the starting values in the editor, same as in a workout */
+let cdrag=null;
+const cvStep=i=>{const r=document.querySelector(`#cuFields .cf[data-i="${i}"]`);return stepFor({k:r?r.querySelector(".ck").value:"",u:r?r.querySelector(".cun").value:""})};
+const cvSet=(el,i,v)=>{v=Math.round(Math.max(0,Math.min(9999,v))*10)/10;cuDraft.fields[i].v=v;el.querySelector("b").textContent=fmtV(v);el.setAttribute("aria-valuenow",v)};
+$("sheetBody").addEventListener("pointerdown",e=>{const el=e.target.closest("[data-cv]");if(!el||!cuDraft||el.querySelector("input"))return;const i=+el.dataset.cv;cdrag={el,i,x:e.clientX,v:+cuDraft.fields[i].v||0,moved:false,last:null}});
+$("sheetBody").addEventListener("pointermove",e=>{if(!cdrag)return;const dx=e.clientX-cdrag.x;if(!cdrag.moved&&Math.abs(dx)<8)return;
+  if(!cdrag.moved){cdrag.moved=true;cdrag.x=e.clientX;cdrag.el.classList.add("drag");try{cdrag.el.setPointerCapture(e.pointerId)}catch(_){};return}
+  const st=cvStep(cdrag.i);cvSet(cdrag.el,cdrag.i,cdrag.v+Math.round((e.clientX-cdrag.x)/16)*st);const now=cuDraft.fields[cdrag.i].v;if(now!==cdrag.last){cdrag.last=now;try{navigator.vibrate&&navigator.vibrate(4)}catch(_){}}});
+$("sheetBody").addEventListener("pointerup",()=>{if(!cdrag)return;const {el,i,moved}=cdrag;cdrag=null;el.classList.remove("drag");if(!moved)cvType(el,i)});
+$("sheetBody").addEventListener("pointercancel",()=>{if(cdrag){cdrag.el.classList.remove("drag");cdrag=null}});
+$("sheetBody").addEventListener("keydown",e=>{const el=e.target.closest("[data-cv]");if(!el||el.querySelector("input"))return;const i=+el.dataset.cv;
+  const k={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();cvSet(el,i,(+cuDraft.fields[i].v||0)+k*cvStep(i))}if(e.key==="Enter")cvType(el,i)});
+function cvType(el,i){const inp=document.createElement("input");inp.type="number";inp.inputMode="decimal";inp.step="any";inp.value=cuDraft.fields[i].v;inp.setAttribute("aria-label","Type a number");
+  el.querySelector("b").hidden=true;el.appendChild(inp);inp.focus();inp.select();
+  const fin=()=>{const n=parseFloat(inp.value);inp.remove();el.querySelector("b").hidden=false;if(!isNaN(n))cvSet(el,i,n)};
+  inp.addEventListener("blur",fin);inp.addEventListener("keydown",k=>{if(k.key==="Enter")inp.blur()})}
+
+/* search: exercises and sets */
+const CHIPS=["Speed","Mobility","Hips","Hamstrings","Groin","Core","Kettlebell","Bodyweight","Injury prevention"];
+let chip="";
+$("chips").innerHTML=CHIPS.map(c=>`<button type="button" class="chip">${c}</button>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;chip=chip===b.textContent?"":b.textContent;$("q").value=chip;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.textContent===chip));search()});
+$("q").addEventListener("input",()=>{chip="";document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));search()});
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+let stab="ex";
+$("stabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;stab=b.dataset.s;
+  document.querySelectorAll("#stabs button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});search()});
+function search(){
+  const q=norm($("q").value);
+  const ri=R.findIndex(n=>q&&(norm(n).startsWith(q)||q.startsWith(norm(n))||(q.startsWith("explo")&&n==="Power")));
+  const all=[...SETS.map(s=>({k:"set:"+s.id,v:s.id,t:s.n,rates:s.rates,sub:`Set · ${s.ex.length} exercises`,hay:[s.n,...s.tags,...s.ex.flatMap(i=>[exById[i].n,...exById[i].tags,...exById[i].hidden])]})),
+             ...EX.map(e=>({k:"ex:"+e.id,v:e.id,t:e.n,rates:e.rates,sub:`Exercise · ${rx(e)}`,hay:[e.n,...e.tags,...e.hidden,e.primary,e.secondary]}))];
+  let rows=all.filter(r=>r.k.startsWith(stab==="set"?"set:":"ex:")).map(r=>{let sc=0;const hay=r.hay.map(norm);
+    if(!q)sc=1;else q.split(" ").forEach(t=>{if(hay.some(h=>h.includes(t)))sc+=2});
+    if(ri>=0)sc=r.rates[ri];return {...r,sc}}).filter(r=>r.sc>0&&(ri<0||r.sc>=2));
+  rows.sort((a,b)=>b.sc-a.sc);
+  $("res").textContent=!q?(stab==="set"?"All your saved sets":"All your saved exercises"):rows.length?`${rows.length} result${rows.length>1?"s":""} for “${$("q").value}”${ri>=0?`, best for ${R[ri].toLowerCase()} first`:""}`:`No ${stab==="set"?"sets":"exercises"} match “${$("q").value}” yet. Try the ${stab==="set"?"Exercises":"Sets"} tab, or save more reels.`;
+  const cq=CUS.filter(c=>!q||q.split(" ").every(t=>norm([c.n,...c.fields.map(f=>f.k)].join(" ")).includes(t)));
+  const cuRows=stab==="ex"&&ri<0&&cq.length?`<p class="cuh">Your activities</p>`+cq.map(c=>`<div class="item"><button type="button" class="open" data-info="ex:${c.id}" aria-label="Edit ${esc(c.n)}">${thumb(c.id)}</button>
+    <button type="button" class="open" data-info="ex:${c.id}"><b>${esc(c.n)}</b><span class="s">Your activity · ${esc(rx(exById[c.id]))}</span></button>
+    <button type="button" class="plus" data-add="ex:${c.id}" aria-label="Add ${esc(c.n)} to today"></button></div>`).join("")+(rows.length?`<p class="cuh">From your reels</p>`:""):"";
+  $("results").innerHTML=cuRows+rows.map(r=>`<div class="item"><button type="button" class="open" data-info="${r.k}" aria-label="Details for ${esc(r.t)}">${thumb(r.v)}</button>
+    <button type="button" class="open" data-info="${r.k}"><b>${esc(r.t)}</b><span class="s">${esc(r.sub)}</span><br>${ri>=0?`<span class="sc${r.rates[ri]<3?" lo":""}">${R[ri]} ${r.rates[ri]}/5</span>`:""}</button>
+    <button type="button" class="plus" data-add="${r.k}" aria-label="Add ${esc(r.t)} to today"></button></div>`).join("");
+  refresh();
+}
+
+/* today */
+function getLog(id){const e0=exById[id];if(e0&&e0.custom){let L=logs[id];if(!L||!L.length)L=logs[id]=[{d:false}];L.length=1;e0.fields.forEach((f,i)=>{if(L[0]["c"+i]==null)L[0]["c"+i]=+f.v||0});Object.keys(L[0]).forEach(k=>{if(k[0]==="c"&&+k.slice(1)>=e0.fields.length)delete L[0][k]});return L}if(!logs[id]){const e=exById[id];logs[id]=Array.from({length:e.sets},()=>({r:e.reps,l:e.load,d:false}))}return logs[id]}
+function stepper(id,si,f,val,unit){return `<div class="stp"><span class="ch l" aria-hidden="true">‹</span><div class="val" tabindex="0" role="spinbutton" aria-label="${f==="l"?"Weight":unit==="sec"?"Seconds":"Reps"}, drag left or right" aria-valuenow="${val}" data-dr="${id}|${si}|${f}"><b>${val}</b><small>${unit}</small></div><span class="ch r" aria-hidden="true">›</span></div>`}
+const exBlock=id=>{const e=exById[id];if(e.custom){const s0=getLog(id)[0];return `<div class="exr"><div class="nm">${esc(e.n)}<span>${rx(e)}</span></div>`+(e.fields.length?e.fields.map((f,i)=>`<div class="setrow curow"><span class="n">${esc(f.k)}</span>${stepper(id,0,"c"+i,fmtV(s0["c"+i]),f.u||"")}</div>`).join(""):`<p class="soft">No fields yet. Tap Edit fields to add some.</p>`)+`<div class="setops"><button type="button" class="ok cudone${s0.d?" d":""}" data-ok="${id}|0" aria-pressed="${s0.d}">${s0.d?"✓ Done":"Mark done"}</button><button type="button" class="rmset" data-cedit="${id}">Edit fields</button></div></div>`}return `<div class="exr"><div class="nm">${esc(e.n)}<span>${rx(e)}</span></div>`+
+  getLog(id).map((s,si)=>`<div class="setrow"><span class="n">Set ${si+1}</span>${stepper(id,si,"r",s.r,e.u==="sec"?"sec":"reps")}${stepper(id,si,"l",s.l,"lb")}<button type="button" class="ok${s.d?" d":""}" data-ok="${id}|${si}" aria-label="Set ${si+1} done" aria-pressed="${s.d}">✓</button></div>`).join("")+`<div class="setops"><button type="button" class="addset" data-addset="${id}">+ Add set</button>${getLog(id).length>1?`<button type="button" class="rmset" data-rmset="${id}">Remove last set</button>`:""}</div></div>`};
+/* suggested days: built from each exercise's ratings, 4 exercises minimum */
+const pick=(score,n=4)=>EX.map(e=>({id:e.id,v:score(e.rates)})).sort((x,y)=>y.v-x.v).slice(0,n);
+const mkDay=(id,n,q,score,max)=>{const p=pick(score);return {id,n,q,ex:p.map(x=>x.id),avg:p.reduce((a,x)=>a+x.v,0)/p.length/max*5}};
+const DAYS=[mkDay("power","Power day","power",r=>r[5],5),mkDay("speed","Speed day","speed",r=>r[4],5),
+  mkDay("mobility","Mobility day","mobility",r=>r[0],5),mkDay("balance-core","Balance and core day","balance and core",r=>r[2]+r[3],10)];
+const dayById=Object.fromEntries(DAYS.map(d=>[d.id,d]));
+const entryEx=k=>{const [t,id]=k.split(/:(.*)/);return t==="set"?setById[id].ex:t==="day"?dayById[id].ex:[id]};
+const entryTitle=k=>{const [t,id]=k.split(/:(.*)/);return t==="set"?setById[id].n:t==="day"?dayById[id].n:exById[id].n};
+list=[...new Set(list.flatMap(k=>entryEx(k).map(i=>"ex:"+i)))].filter(k=>exById[k.slice(3)]);
+if(day&&!dayById[day])day=null;
+const todayEx=()=>list.map(k=>k.slice(3));
+let st2={mode:"plan",start:0,sum:null},tick;
+try{const x=JSON.parse(localStorage.getItem(KEY+"-state"));if(x)st2=x}catch(e){}
+const saveSt=()=>{try{localStorage.setItem(KEY+"-state",JSON.stringify(st2))}catch(e){}};
+const mmss=ms=>{const t=Math.max(0,Math.floor(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+/* workout history: every finished workout, with the sets done and the time spent on each exercise */
+const HKEY="workout-history-v1";
+let HIST=[];try{HIST=JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){}
+const saveHist=()=>{try{localStorage.setItem(HKEY,JSON.stringify(HIST))}catch(e){}};
+const median=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+/* personal time per exercise: median of the last 5 sessions, ignoring broken ones (under 20 s, over an hour, or 3x off the median) */
+function myMins(id){const ms=[];for(let i=HIST.length-1;i>=0&&ms.length<5;i--){const x=HIST[i].ex.find(x=>x.id===id);if(x&&x.ms>=20000&&x.ms<=3600000)ms.push(x.ms)}
+  if(!ms.length)return null;const m=median(ms),ok=ms.filter(v=>v>=m/3&&v<=m*3);return median(ok.length?ok:ms)/60000}
+const lastOf=id=>{for(let i=HIST.length-1;i>=0;i--){const x=HIST[i].ex.find(x=>x.id===id);if(x)return {...x,t:HIST[i].t}}return null};
+const histOf=(id,n=5)=>{const r=[];for(let i=HIST.length-1;i>=0&&r.length<n;i--){const x=HIST[i].ex.find(x=>x.id===id);if(x)r.push({...x,t:HIST[i].t})}return r};
+const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const ago=t=>{const d=Math.round((dayStart(Date.now())-dayStart(t))/864e5);return d<=0?"today":d===1?"yesterday":d<7?`${d} days ago`:new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+const fmtDay=t=>new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const uStr=u=>u?(u==="%"?"":" ")+esc(u):"";
+const valsLine=v=>v.map(x=>`${esc(x.k)} ${fmtV(x.v)}${uStr(x.u)}`).join(" · ");
+const setsLine=x=>{const reps=x.sets.map(s=>s.r),u=x.u==="sec"?" s":"",w=Math.max(0,...x.sets.map(s=>s.l||0));
+  return `${new Set(reps).size===1?`${x.sets.length} × ${reps[0]}${u}`:`${reps.join(", ")}${u}`}${w?` at ${w} lb`:""}`};
+/* progression: double progression. Hit every set at the target, then add weight (or reps/seconds for bodyweight). */
+function progTip(id,btn=true){const e=exById[id],x=lastOf(id);
+  if(!x)return `<div class="prog"><p><b>First time.</b> Start with the suggested numbers. Next time you'll see how to progress.</p></div>`;
+  if(e.custom||x.vals)return `<div class="prog"><p><b>Last time (${ago(x.t)}):</b> ${valsLine(x.vals||[])}. Try a little more on one of these today.</p></div>`;
+  const reps=x.sets.map(s=>s.r),w=Math.max(0,...x.sets.map(s=>s.l||0)),hit=x.sets.length>=e.sets&&reps.every(r=>r>=e.reps);
+  let tip,b="";
+  if(!hit)tip=`Stay ${w?`at ${w} lb`:"there"} and aim for ${e.reps}${e.u==="sec"?" s":""} on all ${e.sets} sets.`;
+  else if(w>0||e.load>0){const nw=Math.ceil((w+2.5)/5)*5;tip=`You hit every set, so go up to ${nw} lb.`;b=`<button type="button" class="pbtn" data-prog="${id}|l|${nw}">Use ${nw} lb</button>`}
+  else if(e.u==="sec"){const nr=Math.max(...reps)+5;tip=`You held every set, so try ${nr} s.`;b=`<button type="button" class="pbtn" data-prog="${id}|r|${nr}">Use ${nr} s</button>`}
+  else{const nr=Math.max(...reps)+2;tip=`You hit every rep, so try ${nr}.`;b=`<button type="button" class="pbtn" data-prog="${id}|r|${nr}">Use ${nr} reps</button>`}
+  return `<div class="prog"><p><b>Last time (${ago(x.t)}):</b> ${setsLine(x)}. ${tip}</p>${btn?b:""}</div>`}
+function openHist(){const L=HIST.slice().reverse();
+  $("sheetBody").innerHTML=`<button class="close" type="button" id="x" aria-label="Close">✕</button><h3>Past workouts</h3>
+  <p class="soft">${L.length?`${L.length} workout${L.length>1?"s":""} saved on this phone.`:"No workouts yet. Finish one and it shows up here."}</p>`+
+  L.map(w=>`<div class="hs"><div class="hh"><b>${fmtDay(w.t)}</b><span>${mmss(w.ms)} · ${w.ex.length} exercise${w.ex.length>1?"s":""}</span></div>${w.ex.map(x=>`<div class="hx"><span>${esc(x.n)}</span><small>${x.vals?valsLine(x.vals):setsLine(x)}${x.ms>=20000?` · ${Math.round(x.ms/60000)||1} min`:""}</small></div>`).join("")}</div>`).join("");
+  $("sheet").hidden=false;$("sheetBody").scrollTop=0;$("x").focus()}
+const histBtn=()=>`<button type="button" class="rm histb" id="openHist">Past workouts${HIST.length?` (${HIST.length})`:""}</button>`;
+const dateLine=()=>`<p class="soft" style="margin:0">${new Date().toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}</p>`;
+const mins=ids=>Math.round(ids.reduce((a,id)=>{const e=exById[id],p=myMins(id);if(p!=null)return a+p;if(e.custom){const t=e.fields.find(f=>/^min/i.test(f.u)||/time|duration/i.test(f.k));return a+(t?+t.v||0:10)}return a+e.sets*(e.side?2.5:1.8)},0));
+const curDay=()=>day?dayById[day]:null;
+let adding=false,undo=null;
+function pickDay(id){const old=curDay(),oldK=old?old.ex.map(i=>"ex:"+i):[];
+  if(day===id){list=list.filter(k=>!oldK.includes(k));day=null}
+  else{const nk=dayById[id].ex.map(i=>"ex:"+i);list=[...nk,...list.filter(k=>!oldK.includes(k)&&!nk.includes(k))];day=id}
+  save();refresh()}
+function rmEx(id){const i=list.indexOf("ex:"+id);if(i<0)return;list.splice(i,1);undo={id,i};if(!list.length)day=null;save();refresh()}
+const addPanel=()=>{const ids=todayEx(),rest=EX.filter(e=>!ids.includes(e.id));
+  return `<div class="addp" id="addp"><div class="ah"><b>Add an exercise</b><button type="button" class="rm" id="closeAdd">Done</button></div>
+  ${rest.length?rest.map(e=>`<div class="pl"><button type="button" class="open" data-info="ex:${e.id}">${thumb(e.id)}</button><div><b>${esc(e.n)}</b><span>${rx(e)}</span></div><button type="button" class="x addx" data-addex="${e.id}" aria-label="Add ${esc(e.n)}">+</button></div>`).join(""):`<p class="soft" style="padding:12px 14px;margin:0">Every saved exercise is already in today's list.</p>`}</div>`};
+const undoBar=()=>undo?`<p class="undo" id="undoBar">Removed ${esc(exById[undo.id].n)}. <button type="button" id="undo">Undo</button></p>`:"";
+function renderToday(){
+  clearInterval(tick);if(runIO){runIO.disconnect();runIO=null}
+  const B=$("todayBody");
+  if(st2.mode==="done"&&st2.sum){const m=st2.sum;
+    B.innerHTML=`<h1>Workout done</h1>${dateLine()}<div class="sumg"><div><b>${mmss(m.ms)}</b><span>time</span></div><div><b>${m.done}/${m.total}</b><span>sets done</span></div><div><b>${m.reps}</b><span>reps</span></div><div><b>${m.vol.toLocaleString()}</b><span>lb lifted</span></div></div>
+    <p class="soft">${m.ex} exercise${m.ex===1?"":"s"} logged. Saved to your history. Your numbers are the starting point for next time.</p><button type="button" class="big" id="newday">Back to Today</button>${histBtn()}`;return}
+  if(st2.mode==="active"){
+    const ids=todayEx(),n=ids.length;
+    B.innerHTML=`<div class="live"><div><b>Workout in progress</b><span id="clock">${mmss(Date.now()-st2.start)}</span></div><button type="button" class="rm" id="cancel">Cancel</button></div>${undoBar()}`+
+      (n?"":`<p class="empty">No exercises left. Add one below, or finish.</p>`)+
+      ids.map((id,i)=>{const e=exById[id];return `<section class="step" id="step-${i}">
+        <div class="sv">${vid(id,`preload="${i<2?"auto":"metadata"}"`)}</div>
+        <div class="sh"><div class="shr"><span>Exercise ${i+1} of ${n}</span><button type="button" class="rm sm" data-rmx="${id}" aria-label="Remove ${esc(e.n)} from this workout">Remove</button></div><b>${esc(e.n)}</b><small>${e.custom?"Your activity. Drag a number to change it.":`${rx(e)} · ${esc(e.cue)}`}</small>${progTip(id)}</div>
+        ${exBlock(id).replace(/<div class="nm">[\s\S]*?<\/div>/,"")}
+      </section>`}).join("")+`<div class="endw"><p class="soft hint2">Add more from Feed or Search.</p><button type="button" class="big" id="finish">Finish workout</button><p class="toast" id="toast" aria-live="polite"></p></div>`+`<p class="tip">Drag a number left or right to change it, or tap it to type. Tap ✓ after each set. Scroll down for the next exercise. Weight 0 means bodyweight.</p>`;
+    $("today").classList.add("running");
+    runIO=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target.querySelector("video");if(!v)return;if(en.isIntersecting)play(v);else v.pause()}),{root:$("today"),threshold:.5});
+    document.querySelectorAll(".step").forEach(x=>runIO.observe(x));
+    tick=setInterval(()=>{const c=$("clock");if(c)c.textContent=mmss(Date.now()-st2.start)},1000);return}
+  $("today").classList.remove("running");
+  if(st2.mode!=="plan"){st2.mode="plan";saveSt()}
+  const d=curDay(),ids=todayEx();
+  if(!ids.length){B.innerHTML=`<div class="fadein"><h1>Today</h1>${dateLine()}
+   <h2 class="ask">What do you want to do today?</h2>
+   <div class="days">${DAYS.map(x=>`<button type="button" class="dt${d&&d.id===x.id?" on":""}" data-pick="${x.id}" aria-pressed="${!!(d&&d.id===x.id)}"><span class="dh"><b>${esc(x.n.replace(" day",""))}</b><span>${x.ex.length} exercises · ${mins(x.ex)} min</span><i>${d&&d.id===x.id?"✓ Picked":"Pick"}</i></span><span class="dl">${x.ex.map(id=>`<span>${thumb(id)}${esc(exById[id].n)}</span>`).join("")}</span></button>`).join("")}</div>
+   <p class="soft hint2">Or add exercises from Feed or Search.</p>${undoBar()}${histBtn()}</div>`;return}
+  B.innerHTML=`<div class="fadein"><div class="th"><div><h1>${d?esc(d.n):"Today's workout"}</h1><p class="soft" style="margin:0">${ids.length} exercise${ids.length>1?"s":""} · about ${mins(ids)} minutes</p></div><button type="button" class="rm" id="clearw">Start over</button></div>
+   ${d&&d.avg<3?`<p class="warn">Your saved reels are light on ${esc(d.q)} moves, so this day uses the closest matches.</p>`:""}
+   ${undoBar()}
+   <div class="plan" id="plan">${ids.map(id=>planItem(id)).join("")}</div>
+   <button type="button" class="big" id="startw">Start workout</button>
+   <p class="soft hint2">Add more from Feed or Search.</p>${histBtn()}</div>`;
+}
+function planItem(id){const e=exById[id];return `<div class="pl"><button type="button" class="open" data-info="ex:${id}">${thumb(id)}</button><div><b>${esc(e.n)}</b><span>${rx(e)}${(()=>{const w=e.custom?0:Math.max(0,...getLog(id).map(x=>x.l||0));return w?` · ${w} lb`:""})()}</span></div><button type="button" class="x" data-rmx="${id}" aria-label="Remove ${esc(e.n)}">✕</button></div>`}
+let runIO=null;
+const lim=[0,300];
+const parse=str=>{const [id,si,f]=str.split("|");return {id,si:+si,f}};
+const cur=({id,si,f})=>getLog(id)[si][f];
+function setVal(sp,v){const L=getLog(sp.id);if(sp.f[0]==="c"){v=Math.round(Math.max(0,Math.min(9999,v))*10)/10;L[0][sp.f]=v;const c=CUS.find(x=>x.id===sp.id),fi=+sp.f.slice(1);if(c&&c.fields[fi]){c.fields[fi].v=v;saveCus()}save();return}L[sp.si][sp.f]=Math.max(lim[0],Math.min(lim[1],Math.round(v)));if(sp.f==="l")L.forEach((o,j)=>{if(j>sp.si&&!o.d)o.l=L[sp.si].l});save()}
+function show(sp){getLog(sp.id).forEach((o,j)=>Object.keys(o).filter(f=>f!=="d").forEach(f=>{const el=document.querySelector(`[data-dr="${sp.id}|${j}|${f}"]`);if(el&&!el.querySelector("input")){el.querySelector("b").textContent=fmtV(o[f]);el.setAttribute("aria-valuenow",o[f])}}))}
+$("today").addEventListener("click",e=>{
+  const a=e.target.closest("[data-add]");if(a){e.stopPropagation();const k=a.dataset.add,was=has(k);toggle(k);
+    if(!was){renderToday();const m=$("added");if(m)m.textContent=`Added ${entryTitle(k)} to today's plan.`;$("today").scrollTo({top:0,behavior:"smooth"})}return}
+  const rm=e.target.closest("[data-rm]");if(rm){e.stopPropagation();toggle(rm.dataset.rm);return}
+  const keep=f=>{const y=$("today").scrollTop;f();$("today").scrollTop=y};
+  const rx_=e.target.closest("[data-rmx]");if(rx_){e.stopPropagation();keep(()=>rmEx(rx_.dataset.rmx));return}
+  const ax=e.target.closest("[data-addex]");if(ax){e.stopPropagation();const id=ax.dataset.addex;list.push("ex:"+id);undo=null;save();
+    if(st2.mode==="active"){adding=false;refresh();renderToday();const s=$("step-"+(todayEx().length-1));if(s)s.scrollIntoView({block:"start"});}else keep(()=>refresh());return}
+  if(e.target.id==="openAdd"){adding=true;keep(()=>renderToday());const p=$("addp");if(p)p.scrollIntoView({behavior:"smooth",block:"nearest"});return}
+  if(e.target.id==="closeAdd"){adding=false;keep(()=>renderToday());return}
+  if(e.target.id==="undo"&&undo){list.splice(Math.min(undo.i,list.length),0,"ex:"+undo.id);undo=null;save();keep(()=>refresh());return}
+  const pk=e.target.closest("[data-pick]");if(pk){e.stopPropagation();pk.classList.add("on");const f=$("todayBody").firstElementChild;if(f)f.classList.add("fadeout");
+    setTimeout(()=>{pickDay(pk.dataset.pick);$("today").scrollTo({top:0})},280);return}
+  if(e.target.id==="clearw"){const f=$("todayBody").firstElementChild;if(f)f.classList.add("fadeout");setTimeout(()=>{list=[];day=null;undo=null;save();refresh();$("today").scrollTo({top:0})},280);return}
+  const nx=e.target.closest("[data-next]");if(nx){$("step-"+nx.dataset.next).scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(e.target.id==="openHist"){openHist();return}
+  const pg=e.target.closest("[data-prog]");if(pg){const [id,f,v]=pg.dataset.prog.split("|");getLog(id).forEach(s=>{if(!s.d)s[f]=+v});save();show({id,si:0,f});pg.textContent="✓ Updated";pg.disabled=true;return}
+  const ce=e.target.closest("[data-cedit]");if(ce){cuEdit(ce.dataset.cedit);return}
+  const as=e.target.closest("[data-addset],[data-rmset]");if(as){const id=as.dataset.addset||as.dataset.rmset,L=getLog(id);
+    if(as.dataset.addset){const last=L[L.length-1]||{r:exById[id].reps,l:exById[id].load};L.push({r:last.r,l:last.l,d:false})}else if(L.length>1)L.pop();
+    save();const box=as.closest(".exr");if(box){const y=$("today").scrollTop;box.outerHTML=exBlock(id).replace(/<div class="nm">[\s\S]*?<\/div>/,"");$("today").scrollTop=y}return}
+  const ok=e.target.closest("[data-ok]");if(ok){const [id,si]=ok.dataset.ok.split("|");const s=getLog(id)[+si];s.d=!s.d;if(s.d)s.t=Date.now();else delete s.t;save();ok.classList.toggle("d",s.d);ok.setAttribute("aria-pressed",s.d);if(ok.classList.contains("cudone"))ok.textContent=s.d?"✓ Done":"Mark done";return}
+  if(e.target.id==="startw"){adding=false;undo=null;todayEx().forEach(id=>getLog(id).forEach(s=>s.d=false));save();st2={mode:"active",start:Date.now(),sum:null};saveSt();renderToday();$("today").scrollTo({top:0});return}
+  if(e.target.id==="cancel"){adding=false;undo=null;st2={mode:"plan",start:0,sum:null};saveSt();renderToday();return}
+  if(e.target.id==="finish"){adding=false;undo=null;const ids=todayEx(),all=ids.flatMap(getLog),d=all.filter(s=>s.d);
+    if(!d.length){$("toast").textContent="Tap ✓ on the sets you finished first.";return}
+    {const sess={t:st2.start,ms:Date.now()-st2.start,ex:[]};let prev=st2.start;
+     ids.map(id=>{const L=getLog(id).filter(s=>s.d);return {id,L,last:Math.max(0,...L.map(s=>s.t||0))}}).filter(x=>x.L.length).sort((a,b)=>a.last-b.last).forEach(x=>{
+       const e=exById[x.id],ms=x.last?Math.max(0,x.last-prev):0;if(x.last)prev=x.last;
+       sess.ex.push(e.custom?{id:x.id,n:e.n,ms,vals:e.fields.map((f,i)=>({k:f.k,u:f.u,v:x.L[0]["c"+i]}))}:{id:x.id,n:e.n,ms,u:e.u,sets:x.L.map(s=>({r:s.r,l:s.l}))})});
+     HIST.push(sess);saveHist()}
+    st2={mode:"done",start:st2.start,sum:{ms:Date.now()-st2.start,done:d.length,total:all.length,reps:d.reduce((a,s)=>a+(s.r||0),0),vol:d.reduce((a,s)=>a+(s.r||0)*(s.l||0),0),ex:ids.filter(id=>getLog(id).some(s=>s.d)).length}};
+    saveSt();renderToday();$("today").scrollTo({top:0});return}
+  if(e.target.id==="newday"){st2={mode:"plan",start:0,sum:null};saveSt();todayEx().forEach(id=>getLog(id).forEach(s=>s.d=false));save();renderToday();return}
+});
+let hold,rep,drag=null;
+const stopHold=()=>{clearTimeout(hold);clearInterval(rep)};
+const stepOf=sp=>sp.f[0]==="c"?stepFor(exById[sp.id].fields[+sp.f.slice(1)]||{k:"",u:""}):sp.f==="l"?5:exById[sp.id].u==="sec"?5:1;
+$("today").addEventListener("pointerdown",e=>{
+  const b=e.target.closest("[data-st]");
+  if(b){const p=b.dataset.st.split("|"),sp=parse(p.slice(0,3).join("|")),d=+p[3];const go=()=>{setVal(sp,cur(sp)+d);show(sp)};go();hold=setTimeout(()=>rep=setInterval(go,90),400);return}
+  const el=e.target.closest("[data-dr]");if(!el||el.querySelector("input"))return;const sp=parse(el.dataset.dr);drag={el,sp,x:e.clientX,v:cur(sp),moved:false,last:cur(sp)}});
+$("today").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!drag.moved&&Math.abs(dx)<8)return;
+  if(!drag.moved){drag.moved=true;drag.x=e.clientX;drag.el.classList.add("drag");try{drag.el.setPointerCapture(e.pointerId)}catch(_){};return}
+  const st=stepOf(drag.sp),d=Math.round((e.clientX-drag.x)/16)*st;setVal(drag.sp,drag.v+d);const now=cur(drag.sp);
+  if(now!==drag.last){drag.last=now;try{navigator.vibrate&&navigator.vibrate(4)}catch(_){}}show(drag.sp)});
+$("today").addEventListener("pointerup",()=>{stopHold();if(!drag)return;const {el,sp,moved}=drag;drag=null;el.classList.remove("drag");if(!moved)type(el,sp)});
+["pointerleave","pointercancel"].forEach(t=>$("today").addEventListener(t,e=>{stopHold();if(drag&&e.type==="pointercancel"){drag.el.classList.remove("drag");drag=null}}));
+$("today").addEventListener("keydown",e=>{const el=e.target.closest("[data-dr]");if(!el||el.querySelector("input"))return;const sp=parse(el.dataset.dr);
+  const k={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();setVal(sp,cur(sp)+k*stepOf(sp));show(sp)}if(e.key==="Enter")type(el,sp)});
+function type(el,sp){const inp=document.createElement("input");inp.type="number";inp.inputMode="decimal";inp.step="any";inp.value=cur(sp);inp.setAttribute("aria-label","Type a number");
+  el.querySelector("b").hidden=true;el.appendChild(inp);inp.focus();inp.select();
+  const fin=()=>{const n=parseFloat(inp.value);if(!isNaN(n))setVal(sp,n);inp.remove();el.querySelector("b").hidden=false;show(sp)};
+  inp.addEventListener("blur",fin);inp.addEventListener("keydown",k=>{if(k.key==="Enter")inp.blur()})}
+
+/* tabs */
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.v==="feed"&&!$("feed").hidden){renderFeed();return}
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  ["feed","search","add","today"].forEach(v=>$(v).hidden=v!==b.dataset.v);$("seg").hidden=b.dataset.v!=="feed";
+  document.querySelectorAll("video").forEach(v=>v.pause());
+  if(b.dataset.v==="feed"){const p=[...document.querySelectorAll(".post")].find(p=>Math.abs(p.getBoundingClientRect().top)<innerHeight/2);if(p)play(p.querySelector("video"))}
+  if(b.dataset.v==="search")search();if(b.dataset.v==="add")renderAdd();if(b.dataset.v==="today")renderToday()});
+renderFeed();
+/* ---------- Add tab, share target, review sheet ---------- */
+const igThumb=c=>`<span class="igt"><iframe src="${igEmbed(c)}" loading="lazy" scrolling="no" tabindex="-1" title="Instagram preview"></iframe></span>`;
+const goTab=v=>document.querySelector(`nav [data-v="${v}"]`).click();
+const addMsg=t=>{const m=$("addMsg");if(m)m.textContent=t||""};
+function rebuild(){ // re-sync imported exercises into the app
+  for(let i=EX.length-1;i>=0;i--)if(EX[i].mine){delete exById[EX[i].id];EX.splice(i,1)}
+  const add=mineSaved().map(impEx);EX.unshift(...add);add.forEach(x=>exById[x.id]=x);
+  list=list.filter(k=>exById[k.slice(3)]);save();
+  const y=$("feed").scrollTop;renderFeed();$("feed").scrollTop=y;
+}
+function receive(raw){
+  const c=igCode(raw);
+  goTab("add");
+  if(!c){addMsg("That doesn't look like an Instagram post or reel link.");return}
+  if(BUILT[c]){const e=EX.find(x=>x.c&&SRC[x.c]&&igCode(SRC[x.c][1])===c);addMsg("That reel is already in your feed.");if(e)details("ex:"+e.id);return}
+  let m=IMP.find(x=>x.code===c);
+  if(m&&m.status==="saved"){addMsg(`You already saved ${m.n}. Opening it.`);details("ex:ig-"+c);return}
+  if(!m){const by=(String(raw).match(/@([\w.]{2,30})/)||[])[1]||"";
+    m={code:c,at:Date.now(),status:"inbox",n:"",by,sets:3,reps:10,u:"reps",side:0,load:0,tags:[],note:""};IMP.unshift(m);saveImp()}
+  addMsg("");renderAdd();review(c);
+}
+function renderAdd(){
+  const inbox=IMP.filter(m=>m.status==="inbox"),mine=IMP.filter(m=>m.status==="saved"),
+    claude=IMP.filter(m=>!BUILT[m.code]);
+  const row=(m,btn)=>`<div class="pl">${igThumb(m.code)}<div><b>${m.n?esc(m.n):"New reel"}</b><span>${m.status==="saved"?esc(rx({sets:m.sets,reps:m.reps,u:m.u,side:m.side})):"Saved "+new Date(m.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})+" · not filled in yet"}</span></div>${btn}</div>`;
+  $("addLists").innerHTML=
+   (inbox.length?`<div class="plan"><div class="ph"><b>Waiting for you</b><span>${inbox.length} reel${inbox.length>1?"s":""} to turn into cards</span></div>${inbox.map(m=>row(m,`<button type="button" class="rm" data-review="${m.code}">Fill in</button>`)).join("")}</div>`:"")+
+   (mine.length?`<div class="plan"><div class="ph"><b>Added from Instagram</b><span>In your Feed and Search</span></div>${mine.map(m=>row(m,BUILT[m.code]?`<span class="done">Full card ✓</span>`:`<button type="button" class="rm" data-review="${m.code}">Edit</button>`)).join("")}</div>`:"")+
+   (claude.length?`<div class="plan"><div class="ph"><b>Make full cards with Claude</b><span>Trimmed video clip, muscles, ratings and research-based sets</span></div>
+     <p style="padding:12px 14px 0;margin:0;font-size:15px">Copy your reel links and paste them to Claude in your project chat. Claude builds the full cards and updates the app.</p>
+     <button type="button" class="big" id="copyLinks" style="margin:14px;width:calc(100% - 28px)">Copy ${claude.length} link${claude.length>1?"s":""} for Claude</button></div>`:"")+
+   (!IMP.length?`<p class="empty">Reels you share or paste show up here.</p>`:"");
+}
+/* review sheet: the card form for one reel */
+let draft=null;
+function review(c){
+  const m=IMP.find(x=>x.code===c);if(!m)return;draft=JSON.parse(JSON.stringify(m));
+  const st=(f,v,u)=>`<div class="fstp"><button type="button" data-fs="${f}|-1" aria-label="Less">−</button><div class="fval"><b id="fv-${f}">${v}</b><small>${u}</small></div><button type="button" data-fs="${f}|1" aria-label="More">+</button></div>`;
+  $("sheetBody").innerHTML=`<button class="close" type="button" id="x" aria-label="Close">✕</button>
+   <h3>${m.status==="saved"?"Edit workout":"New workout"}</h3><p class="soft">From <a class="src" href="${igUrl(c)}" target="_blank" rel="noopener">Instagram</a>. Check the caption for sets and reps.</p>
+   <div class="igcap"><iframe src="${igEmbed(c,1)}" title="Instagram reel" scrolling="yes"></iframe></div>
+   <label class="lb" for="fN">Exercise name</label><input class="q" id="fN" value="${esc(draft.n)}" placeholder="For example: Cossack squat" autocomplete="off">
+   <label class="lb" for="fBy">Creator</label><input class="q" id="fBy" value="${esc(draft.by)}" placeholder="@handle (optional)" autocomplete="off">
+   <div class="lb">Sets, reps and weight</div>
+   <div class="fgrid">${st("sets",draft.sets,"sets")}${st("reps",draft.reps,draft.u==="sec"?"sec":"reps")}${st("load",draft.load,"lb")}</div>
+   <div class="tog"><button type="button" data-fu="reps" class="${draft.u==="reps"?"on":""}">Reps</button><button type="button" data-fu="sec" class="${draft.u==="sec"?"on":""}">Seconds</button><button type="button" data-fside class="${draft.side?"on":""}">Each side</button></div>
+   <div class="lb">What it's for</div>
+   <div class="tagp">${TAGS.map(t=>`<button type="button" class="chip${draft.tags.includes(t)?" on":""}" data-ft="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+   <label class="lb" for="fNote">Form cue or notes</label><textarea class="q" id="fNote" rows="2" placeholder="For example: keep your back flat">${esc(draft.note)}</textarea>
+   <p class="toast" id="fMsg" aria-live="polite"></p>
+   <button type="button" class="big" id="fSave">${m.status==="saved"?"Save changes":"Save to my workouts"}</button>
+   ${m.status==="saved"?"":`<button type="button" class="next" id="fLater">Fill in later</button>`}
+   <button type="button" class="next del" id="fDel">${m.status==="saved"?"Delete this workout":"Remove this reel"}</button>`;
+  $("sheet").hidden=false;$("sheetBody").scrollTop=0;
+  document.querySelectorAll("#feed video").forEach(v=>v.pause());
+}
+$("sheetBody").addEventListener("click",e=>{
+  if(!draft)return;
+  const fs=e.target.closest("[data-fs]");if(fs){const [f,d]=fs.dataset.fs.split("|");const step=f==="load"?5:f==="reps"&&draft.u==="sec"?5:1;
+    draft[f]=Math.max(f==="sets"?1:0,Math.min(300,draft[f]+step*(+d)));$("fv-"+f).textContent=draft[f];return}
+  const fu=e.target.closest("[data-fu]");if(fu){draft.u=fu.dataset.fu;if(draft.u==="sec"&&draft.reps<15)draft.reps=30;if(draft.u==="reps"&&draft.reps>=15)draft.reps=10;
+    document.querySelectorAll("[data-fu]").forEach(b=>b.classList.toggle("on",b===fu));$("fv-reps").textContent=draft.reps;$("fv-reps").nextElementSibling.textContent=draft.u==="sec"?"sec":"reps";return}
+  if(e.target.closest("[data-fside]")){draft.side=draft.side?0:1;e.target.closest("[data-fside]").classList.toggle("on",!!draft.side);return}
+  const ft=e.target.closest("[data-ft]");if(ft){const t=ft.dataset.ft;draft.tags=draft.tags.includes(t)?draft.tags.filter(x=>x!==t):[...draft.tags,t];ft.classList.toggle("on");return}
+  const id=e.target.id;
+  if(id==="fSave"||id==="fLater"||id==="fDel"){
+    const i=IMP.findIndex(x=>x.code===draft.code);
+    draft.n=$("fN").value.trim();draft.by=$("fBy").value.trim().replace(/^@/,"");draft.note=$("fNote").value.trim();
+    if(id==="fSave"&&!draft.n){$("fMsg").textContent="Give it a name first.";$("fN").focus();return}
+    let msg="";
+    if(id==="fDel"){if(i>=0)IMP.splice(i,1);msg="Removed."}
+    else{if(id==="fSave"){msg=draft.status==="saved"?`Saved changes to ${draft.n}.`:`Saved ${draft.n}. It's in your Feed and Search now.`;draft.status="saved"}
+      else msg="Kept for later.";if(i>=0)IMP[i]=draft;else IMP.unshift(draft)}
+    saveImp();draft=null;closeSheet();rebuild();renderAdd();addMsg(msg);
+  }
+});
+document.addEventListener("click",e=>{
+  const r=e.target.closest("[data-review]");if(r){review(r.dataset.review);return}
+  if(e.target.id==="copyLinks"){const t=IMP.filter(m=>!BUILT[m.code]).map(m=>igUrl(m.code)).join("\n");
+    const done=()=>{e.target.textContent="Copied. Paste it to Claude.";setTimeout(renderAdd,2500)};
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done,()=>{prompt("Copy these links:",t)})}
+});
+$("pasteF").addEventListener("submit",e=>{e.preventDefault();const v=$("link").value;if(!v.trim())return;$("link").value="";receive(v)});
+$("pasteBtn").addEventListener("click",async()=>{try{const t=await navigator.clipboard.readText();if(t){$("link").value=t;receive(t);$("link").value=""}}catch(err){$("link").focus();addMsg("Long-press the box and tap Paste.")}});
+/* opened from Android's share sheet: ./?title=…&text=…&url=… */
+{const p=new URLSearchParams(location.search);const raw=["url","text","title"].map(k=>p.get(k)||"").join(" ").trim();
+ if(raw){history.replaceState(null,"",location.pathname);receive(raw)}}
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+}
+</script>
+</body></html>
