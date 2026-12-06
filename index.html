@@ -488,6 +488,11 @@ function refresh(){
 
 /* feeds */
 let mode="ex",io,ff="All";
+/* the feed opens frozen on still pictures; clips only start playing once he scrolls */
+let armed=false,armY=0;
+const visPost=()=>[...document.querySelectorAll(".post")].find(p=>Math.abs(p.getBoundingClientRect().top)<innerHeight/2);
+const disarm=()=>{armed=false;armY=$("feed").scrollTop;document.querySelectorAll("#feed video").forEach(v=>{v.pause();if(v.currentTime>0){v.removeAttribute("autoplay");v.load()}})};
+$("feed").addEventListener("scroll",()=>{if(armed||Math.abs($("feed").scrollTop-armY)<40)return;armed=true;const p=visPost();if(p&&!$("feed").hidden)play(p.querySelector("video"))},{passive:true});
 /* feed filter chips: training type uses the 1-5 ratings (3+), body areas and equipment use the card text */
 const exText=e=>[e.n,...e.tags,...e.hidden,e.primary,e.secondary].join(" ").toLowerCase();
 const FF=[["All",()=>true],["Mobility",(r)=>r[0]>=3],["Strength",(r)=>r[1]>=3],["Power",(r)=>r[5]>=3],["Speed",(r)=>r[4]>=3],["Core",(r)=>r[2]>=3],["Balance",(r)=>r[3]>=3],
@@ -506,9 +511,9 @@ function renderFeed(){
     <div class="txt">${it.count?`<span class="kind">SET · ${it.count} EXERCISES</span>`:""}<div class="by">@${esc(it.by)}${it.from?` · part of ${esc(it.from.n)}`:""}</div><h2>${esc(it.t)}</h2>
     <p class="ex">${esc(it.line)}</p><div class="pills">${it.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>
     <div class="acts"><button type="button" class="add" data-add="${it.k}"></button><button type="button" class="info" data-info="${it.k}">Details</button></div></div></article>`).join("")||`<div class="noff"><b>No ${mode==="ex"?"exercises":"sets"} for ${esc(ff)} yet</b><span>Pick another filter, or save more reels.</span></div>`;
-  $("feed").scrollTop=0;
+  $("feed").scrollTop=0;disarm();
   if(io)io.disconnect();
-  io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector("video");if(e.isIntersecting&&!$("feed").hidden)play(v);else if(v)v.pause()}),{threshold:.6});
+  io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector("video");if(e.isIntersecting&&!$("feed").hidden&&armed)play(v);else if(v)v.pause()}),{threshold:.6});
   document.querySelectorAll(".post").forEach(p=>io.observe(p));
   refresh();
 }
@@ -541,7 +546,7 @@ function details(k){
   document.querySelectorAll("#feed video").forEach(v=>v.pause());
   const sv=$("sheetBody").querySelector("video[autoplay]");if(sv)play(sv);
 }
-const closeSheet=()=>{$("sheet").hidden=true;$("sheetBody").innerHTML="";if(!$("feed").hidden){const p=[...document.querySelectorAll(".post")].find(p=>Math.abs(p.getBoundingClientRect().top)<innerHeight/2);if(p)play(p.querySelector("video"))}};
+const closeSheet=()=>{$("sheet").hidden=true;$("sheetBody").innerHTML="";if(!$("feed").hidden&&armed){const p=visPost();if(p)play(p.querySelector("video"))}};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.id==="x")closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
 document.addEventListener("click",e=>{
@@ -792,7 +797,7 @@ document.querySelector("nav").addEventListener("click",e=>{const b=e.target.clos
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
   ["feed","search","add","today"].forEach(v=>$(v).hidden=v!==b.dataset.v);$("seg").hidden=b.dataset.v!=="feed";
   document.querySelectorAll("video").forEach(v=>v.pause());
-  if(b.dataset.v==="feed"){const p=[...document.querySelectorAll(".post")].find(p=>Math.abs(p.getBoundingClientRect().top)<innerHeight/2);if(p)play(p.querySelector("video"))}
+  if(b.dataset.v==="feed")disarm();
   if(b.dataset.v==="search")search();if(b.dataset.v==="add")renderAdd();if(b.dataset.v==="today")renderToday()});
 renderFeed();
 /* ---------- Add tab, share target, review sheet ---------- */
