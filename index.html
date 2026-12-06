@@ -957,7 +957,14 @@ $("pasteBtn").addEventListener("click",async()=>{try{const t=await navigator.cli
 /* opened from Android's share sheet: ./?title=…&text=…&url=… */
 {const p=new URLSearchParams(location.search);const raw=["url","text","title"].map(k=>p.get(k)||"").join(" ").trim();
  if(raw){history.replaceState(null,"",location.pathname);receive(raw)}}
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol==="https:"){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    const check=()=>reg.update().catch(()=>{});check();
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()});
+  }).catch(()=>{});
+}
 
 }
 </script>
