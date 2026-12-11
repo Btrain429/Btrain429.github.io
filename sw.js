@@ -1,6 +1,6 @@
 // Fit AI offline support. The page always comes fresh from the network when online;
 // clips and icons are cached. Bump VERSION on every deploy so phones pick up the new app.
-const VERSION = "fitai-v4";
+const VERSION = "fitai-v5";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))));
