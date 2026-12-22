@@ -16,7 +16,7 @@ body{font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 .app{position:relative;height:100%;max-width:480px;margin:0 auto;display:grid;grid-template-rows:minmax(0,1fr) auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .view{overflow-y:auto;height:100%}
 .view[hidden]{display:none}
-nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{min-height:60px;border:0;background:none;color:var(--soft);font:600 14px Inter,sans-serif;cursor:pointer;position:relative}
 nav button.on{color:var(--ink)}
 nav button.on::after{content:"";position:absolute;left:30%;right:30%;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--go)}
@@ -339,6 +339,7 @@ textarea.q{resize:vertical;font:16px Inter,sans-serif}
   <main class="view" id="feed" aria-label="Workout feed"></main>
   <section class="view" id="search" hidden><div class="pad">
     <input class="q" id="q" type="search" placeholder="Search: speed, hips, groin, hamstrings…" autocomplete="off" aria-label="Search workouts">
+    <button type="button" class="cubtn" id="openAdd">+ Add from Instagram <span>paste a reel link</span></button>
     <button type="button" class="cubtn" id="newCu">+ Custom activity <span>treadmill, bike, a run…</span></button>
     <div class="stabs" id="stabs" role="tablist" aria-label="Search in"><button type="button" class="on" data-s="ex" role="tab" aria-selected="true">Exercises</button><button type="button" data-s="set" role="tab" aria-selected="false">Sets</button></div>
     <div class="chips" id="chips"></div>
@@ -348,6 +349,7 @@ textarea.q{resize:vertical;font:16px Inter,sans-serif}
   <section class="view" id="today" hidden><div class="pad" id="todayBody"></div></section>
   <section class="view" id="stats" hidden><div class="pad" id="statsBody"></div></section>
   <section class="view" id="add" hidden><div class="pad">
+    <button type="button" class="hback" id="addBack">‹ Search</button>
     <h1>Add a reel</h1>
     <p class="soft" style="margin:0">Turn an Instagram reel into a workout card.</p>
     <form class="paste" id="pasteF"><input class="q" id="link" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Paste an Instagram link" autocomplete="off" aria-label="Instagram link"><button class="big" type="submit">Add</button></form>
@@ -359,7 +361,6 @@ textarea.q{resize:vertical;font:16px Inter,sans-serif}
   <nav>
     <button type="button" data-v="feed" class="on">Feed</button>
     <button type="button" data-v="search">Search</button>
-    <button type="button" data-v="add">Add</button>
     <button type="button" data-v="today">Today<span class="ct" id="ct" hidden></span></button>
     <button type="button" data-v="stats">Stats</button>
   </nav>
@@ -526,7 +527,8 @@ function impEx(m){
   return {id:"ig-"+m.code,ig:m.code,n:m.n,c:"ig-"+m.code,sets:m.sets,reps:m.reps,u:m.u,side:m.side?1:0,load:m.load||0,
     rates:[0,1,2,3,4,5].map(i=>kinds.some(t=>TAGR[t]===i)?3:1),primary:m.primary||"Not filled in yet",secondary:m.secondary||"Not filled in yet",
     good:(kinds.length?kinds.join(", "):"Saved from Instagram")+". "+(m.note||""),cue:m.note||"Watch the reel for form.",
-    tags:m.tags.length?m.tags:["Saved"],hidden:[m.by||"",m.note||""],mine:1};
+    tags:m.tags.length?m.tags:["Saved"],hidden:[m.by||"",m.note||""],mine:1,
+    eq:[...new Set(m.tags.map(t=>({Kettlebell:"kb",Dumbbell:"db",Box:"box",Bench:"box"})[t]).filter(Boolean))]};
 }
 const mineSaved=()=>IMP.filter(m=>m.status==="saved"&&!BUILT[m.code]);
 EX.unshift(...mineSaved().map(impEx));
@@ -1239,7 +1241,11 @@ initHome();initHistUI();initStats();initBody();
 renderFeed();
 /* ---------- Add tab, share target, review sheet ---------- */
 const igThumb=c=>`<span class="igt"><iframe src="${igEmbed(c)}" loading="lazy" scrolling="no" tabindex="-1" title="Instagram preview"></iframe></span>`;
-const goTab=v=>document.querySelector(`nav [data-v="${v}"]`).click();
+const goTab=v=>{if(v!=="add"){document.querySelector(`nav [data-v="${v}"]`).click();return}
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v==="search"));
+  ["feed","search","add","today","stats"].forEach(k=>$(k).hidden=k!=="add");$("seg").hidden=true;
+  document.querySelectorAll("video").forEach(x=>x.pause());renderAdd();$("add").scrollTop=0};
+document.addEventListener("click",e=>{if(e.target.closest("#openAdd")){e.preventDefault();goTab("add")}else if(e.target.closest("#addBack"))goTab("search")});
 const addMsg=t=>{const m=$("addMsg");if(m)m.textContent=t||""};
 function rebuild(){ // re-sync imported exercises into the app
   for(let i=EX.length-1;i>=0;i--)if(EX[i].mine){delete exById[EX[i].id];EX.splice(i,1)}
