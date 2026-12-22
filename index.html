@@ -319,10 +319,10 @@ button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offs
 .sv .libanim.lw{margin:0;height:100%;aspect-ratio:auto;border-radius:0}
 .sv .libanim.lw img{object-fit:cover}
 /* top banner: Fit AI + a rotating lifting quote */
-:root{--hh:58px}
+:root{--hh:64px}
 .top{height:var(--hh);display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg)}
 .top .logo{font:900 22px/1 Inter,sans-serif;letter-spacing:-.03em;white-space:nowrap}.top .logo i{font-style:normal;color:var(--go)}
-.top .qt{flex:1;margin:0;font-size:12px;line-height:1.3;color:var(--soft);text-align:right;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .5s}
+.top .qt{flex:1;margin:0;font-size:11.5px;line-height:1.3;color:var(--soft);text-align:right;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .5s}
 .top .qt b{color:var(--ink);font-weight:600}.top .qt.fade{opacity:0}
 /* imports */
 .igbox{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;background:#000;padding-top:calc(64px + env(safe-area-inset-top,0px))}
@@ -617,7 +617,13 @@ CUS.forEach(c=>exById[c.id]=cuEx(c));
 const LKEY="workout-lib-v1";let LIBU={};try{LIBU=JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){}
 const saveLibU=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LIBU))}catch(e){}};
 const isLib=id=>String(id).startsWith("lib-");
-let LIB=null,LIBI={},libN=40,libLoading=null;
+let LIB=null,LIBI={},libN=40,libLoading=null,libArea="all",libMus="";
+/* areas and muscle filters for browsing without typing */
+const LAREA=[["all","All"],["bb","Bodybuilding"],["ath","Athletic"],["str","Stretching"]];
+const inArea=(x,a)=>a==="all"||(a==="bb"?/^(strength|powerlifting)$/.test(x.c):a==="ath"?/^(plyometrics|olympic weightlifting|strongman|cardio)$/.test(x.c):x.c==="stretching");
+const LMUS=[["Chest",["chest"]],["Back",["lats","middle back","lower back","traps"]],["Shoulders",["shoulders"]],["Arms",["biceps","triceps","forearms"]],["Legs",["quadriceps","hamstrings","calves","adductors","abductors"]],["Glutes",["glutes"]],["Core",["abdominals"]]];
+const STAPLE=["Barbell Bench Press - Medium Grip","Barbell Full Squat","Barbell Deadlift","Pullups","Standing Military Press","Bent Over Barbell Row","Dumbbell Bench Press","Romanian Deadlift","Incline Dumbbell Press","Wide-Grip Lat Pulldown","Barbell Hip Thrust","Leg Press","Dips - Triceps Version","Barbell Curl","Dumbbell Shoulder Press","Seated Cable Rows","Side Lateral Raise","Triceps Pushdown","Lying Leg Curls","Leg Extensions","Standing Calf Raises","Chin-Up","Pushups","Face Pull","Dumbbell Flyes","Plank","Power Clean","Hang Clean","Push Press","Clean and Jerk","Snatch","Front Squat (Clean Grip)","Box Jump (Multiple Response)","Depth Jump Leap","Medicine Ball Chest Pass","Sled Push","Farmer's Walk","Hill Sprints","Glute Ham Raise"];
+const STI=Object.fromEntries(STAPLE.map((n,i)=>[n,i+1]));
 const LEQ={"barbell":"bb","e-z curl bar":"bb","dumbbell":"db","kettlebells":"kb","cable":"cable","machine":"machine","bands":"band","medicine ball":"ball","exercise ball":"ball","foam roll":"roller"};
 const cap=s=>String(s||"").replace(/^./,c=>c.toUpperCase());
 const libImg=(x,k=0)=>`lib/img/${x.i}-${k}.jpg`;
@@ -635,12 +641,15 @@ const libReg=i=>{const k="lib-"+i;if(!exById[k]&&LIBI[i]){const c=libCard(LIBI[i
 function libSearch(){const q=norm($("q").value);
   if(!LIB){$("res").textContent="Loading the exercise library…";$("results").innerHTML="";libLoad().then(()=>{if(stab==="lib")libSearch()}).catch(()=>{$("res").textContent="Couldn't load the library. Check your connection and try again."});return}
   const toks=q.split(" ").filter(Boolean);
-  let rows=LIB.map(x=>{if(!toks.length)return [x,1];const nm=norm(x.n),hay=norm([x.n,x.e,x.c,x.l,...x.p,...x.s,...x.p.map(m=>m==="quadriceps"?"quads legs":m==="adductors"?"inner thigh groin hips":m==="abductors"?"outer hip hips":m==="abdominals"?"abs core":m==="glutes"?"hips butt":m==="hamstrings"?"legs":"")].join(" "));
+  const mz=libMus?LMUS.find(m=>m[0]===libMus)[1]:null;
+  let rows=LIB.filter(x=>inArea(x,libArea)&&(!mz||x.p.some(m=>mz.includes(m)))).map(x=>{if(!toks.length)return [x,1];const nm=norm(x.n),hay=norm([x.n,x.e,x.c,x.l,...x.p,...x.s,...x.p.map(m=>m==="quadriceps"?"quads legs":m==="adductors"?"inner thigh groin hips":m==="abductors"?"outer hip hips":m==="abdominals"?"abs core":m==="glutes"?"hips butt":m==="hamstrings"?"legs":"")].join(" "));
     let sc=0,miss=0;for(const t of toks){if(!hay.includes(t)){miss++;continue}sc+=nm.includes(t)?3:1}return [x,sc,miss]});
   const all=rows.filter(r=>r[1]>0&&!r[2]),close=!all.length&&toks.length>1;rows=close?rows.filter(r=>r[1]>0):all;
-  rows.sort((a,b)=>(a[2]||0)-(b[2]||0)||b[1]-a[1]||a[0].n.localeCompare(b[0].n));
-  $("res").textContent=close&&rows.length?`No exact match for “${$("q").value}”. Closest ones:`:toks.length?`${rows.length} librar${rows.length===1?"y exercise":"y exercises"} for “${$("q").value}”`:`${LIB.length} exercises with photos and steps. Search by name, muscle or equipment.`;
-  $("results").innerHTML=rows.slice(0,libN).map(([x])=>{const k="ex:lib-"+x.i;return `<div class="item"><button type="button" class="open" data-libinfo="${esc(x.i)}" aria-label="Details for ${esc(x.n)}">${x.k?`<img class="libimg" src="${libImg(x)}" alt="" loading="lazy">`:`<div class="cut"><span>${esc(x.n.slice(0,2).toUpperCase())}</span></div>`}</button>
+  rows.sort((a,b)=>(a[2]||0)-(b[2]||0)||b[1]-a[1]||(STI[a[0].n]||999)-(STI[b[0].n]||999)||a[0].n.localeCompare(b[0].n));
+  $("res").textContent=close&&rows.length?`No exact match for “${$("q").value}”. Closest ones:`:toks.length?`${rows.length} librar${rows.length===1?"y exercise":"y exercises"} for “${$("q").value}”`:`${rows.length} exercises${libArea!=="all"||libMus?" here":""}, the classics first. Search by name, muscle or equipment.`;
+  const chips=`<div class="chips" role="group" aria-label="Library area">${LAREA.map(([k,t])=>`<button type="button" class="chip${libArea===k?" on":""}" data-larea="${k}" aria-pressed="${libArea===k}">${t}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Muscle" style="padding-top:2px">${LMUS.map(([m])=>`<button type="button" class="chip${libMus===m?" on":""}" data-lmus="${m}" aria-pressed="${libMus===m}">${m}</button>`).join("")}</div>`;
+  $("results").innerHTML=chips+rows.slice(0,libN).map(([x])=>{const k="ex:lib-"+x.i;return `<div class="item"><button type="button" class="open" data-libinfo="${esc(x.i)}" aria-label="Details for ${esc(x.n)}">${x.k?`<img class="libimg" src="${libImg(x)}" alt="" loading="lazy">`:`<div class="cut"><span>${esc(x.n.slice(0,2).toUpperCase())}</span></div>`}</button>
     <button type="button" class="open" data-libinfo="${esc(x.i)}"><b>${esc(x.n)}</b><span class="s">${esc([x.p.map(cap).join(", "),cap(x.e||"no equipment"),cap(x.l)].filter(Boolean).join(" · "))}</span></button>
     <button type="button" class="plus" data-add="${k}" data-libreg="${esc(x.i)}" aria-label="Add ${esc(x.n)} to today"></button></div>`}).join("")+
     (rows.length>libN?`<button type="button" class="libmore" id="libMore">Show more (${rows.length-libN} left)</button>`:"")+`<p class="libcred">Exercises and photos from free-exercise-db (public domain).</p>`;
@@ -659,6 +668,8 @@ document.addEventListener("click",e=>{
   const r=e.target.closest("[data-libreg]");if(r)libReg(r.dataset.libreg);
   const li=e.target.closest("[data-libinfo]");if(li){e.stopPropagation();libSheet(li.dataset.libinfo);return}
   const inf=e.target.closest('[data-info^="ex:lib-"]');if(inf){e.stopPropagation();const i=inf.dataset.info.slice(7);libLoad().then(()=>libSheet(i));return}
+  const la=e.target.closest("[data-larea]");if(la){e.stopPropagation();libArea=la.dataset.larea;libN=40;libSearch();return}
+  const lm=e.target.closest("[data-lmus]");if(lm){e.stopPropagation();libMus=libMus===lm.dataset.lmus?"":lm.dataset.lmus;libN=40;libSearch();return}
   if(e.target.id==="libMore"){e.stopPropagation();libN+=40;libSearch()}},true);
 
 const fmtV=v=>{v=+v||0;return Number.isInteger(v)?String(v):v.toFixed(1)};
