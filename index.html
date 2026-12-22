@@ -237,6 +237,15 @@ button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offs
 .rtauto{width:100%;min-height:48px;margin:10px 0 12px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
 .rtauto.on{border-color:var(--go);color:var(--go)}
 .rts.up{border-style:dashed;border-color:var(--go)}.rts.up small{color:var(--go);font-weight:700}
+.bmp{display:block;width:100%;height:100%}.bmp polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:6.5;stroke:#23272b}
+.bmp .bt{stroke-width:11;stroke:#1f8a5b}.bmp .bs{stroke-width:8;stroke:#1f8a5b}.bmp .ba{stroke:#c98a5e;stroke-width:5.5}.bmp .bk{stroke:#9aa1a7}.bmp .bb{stroke:#dfbfa5;stroke-width:5.5}.bmp .bh{fill:#c98a5e}.bmp .bf{stroke:#c9ced2;stroke-width:2}
+.bmp.two g>g{animation:bmA 2s infinite}.bmp.two g>g+g{animation-name:bmB}
+@keyframes bmA{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}@keyframes bmB{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+.bmt{display:block;background:#f4f5f6;border-radius:10px;overflow:hidden}
+.rts.pic{grid-template-columns:22px 54px minmax(0,1fr) auto 32px}.rts.pic .bmt{width:54px;height:46px}
+.rtli.pic{align-items:center;gap:10px;justify-content:flex-start}.rtli.pic .bmt{flex:none;width:74px;height:62px}.rtli.pic div{flex:1;min-width:0}.rtli.pic p{margin:2px 0 0;font-size:12.5px;line-height:1.35;color:var(--soft)}
+.rtnow{margin:0 0 8px;padding:10px;border-radius:14px;border:1.5px solid var(--go)}.rtnow .bmt{height:210px}.rtnow p{margin:8px 2px 0;font-size:15px;line-height:1.4}.rtnow .bmg{font-size:12.5px;color:var(--soft)}
+.rtbar .bmt{flex:none;width:88px;height:74px}.rtbar .rbt .rnx{font-weight:500;font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live{flex-wrap:wrap}
 .rtbar{flex-basis:100%;display:flex;align-items:center;gap:8px;border-top:1px solid rgba(255,255,255,.3);padding-top:8px}
 .rtbar .rbt{flex:1;min-width:0}.rtbar .rbt b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rtbar .rbt span{display:block;font:600 14px Inter,sans-serif;opacity:.9}
@@ -502,8 +511,126 @@ const EX=[
  {"id": "offset-deadlift", "n": "Offset kettlebell deadlift", "c": "c21", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 24, "rates": [2, 4, 4, 3, 1, 2], "primary": "Hamstrings, glutes", "secondary": "Obliques, lower back", "good": "Hamstrings get stronger and the trunk learns to stay square with weight on one side.", "cue": "One kettlebell by one foot, hinge to grab it, stand up tall without leaning to the bell side.", "tags": ["Strength", "Hinge", "Core", "Kettlebell"], "hidden": ["offset", "suitcase deadlift", "kettlebell deadlift", "hamstring", "anti lateral flexion"]},
  {"id": "kb-renegade-row", "n": "Kettlebell renegade row", "c": "c21", "s": 0, "e": 0, "sets": 3, "reps": 8, "u": "reps", "side": 1, "load": 16, "rates": [1, 4, 5, 3, 1, 1], "primary": "Upper back, lats", "secondary": "Abs, obliques", "good": "Back and abs get stronger and better at resisting rotation.", "cue": "Wide stance, one hand on a kettlebell on the floor, row the other bell to your hip without twisting the hips.", "tags": ["Strength", "Core", "Back", "Kettlebell"], "hidden": ["renegade row", "anti rotation", "row", "kettlebell", "core"]},
  {"id": "leg-ext-hip-ir", "n": "Seated hip internal rotation (leg extension machine)", "c": "c23", "s": 0, "e": 0, "sets": 3, "reps": 12, "u": "reps", "side": 0, "load": 20, "rates": [4, 3, 1, 1, 1, 1], "primary": "Hip internal rotators", "secondary": "Glute medius, adductors", "good": "Strong hip internal rotation with gear every gym has. Training the rotators directly does more than passive stretching.", "cue": "Sit on a leg extension with the shin pad on the outside of your lower legs, knees together, swing the feet outward against the pad and return slowly.", "tags": ["Strength", "Hips", "Machine", "Injury prevention"], "hidden": ["internal rotation", "hip ir", "leg extension", "machine", "rotators"]},
- {"id": "bard-routine", "n": "Bard (Powerform routine)", "c": "c24", "s": 0, "e": 0, "sets": 1, "reps": 67, "u": "reps", "side": 0, "load": 0, "rates": [4, 3, 4, 4, 2, 2], "primary": "Full body: legs, hips, core", "secondary": "Shoulders, back, calves", "good": "A full-body follow-along flow. Standing balance, plank and back series in one go, every move short (10 seconds or 6 to 10 reps).", "cue": "Press Start and follow along: each move counts down and the next one starts by itself. Tap any move to jump to it. Change the times under Timing.", "tags": ["Mobility", "Core", "Balance", "Bodyweight", "Full body"], "hidden": ["powerform", "bard", "routine", "flow", "follow along", "90 knees contractions", "adv. plank 90 knee bends", "adv. plank flutter foot", "adv. plank giant flutters", "advanced plank", "advanced pushups", "alternate reaches", "arms and legs up", "arms and legs up glides", "bar duck 90 hips (left)", "bar duck 90 hips (right)", "break downs", "calf raise hand cycles", "calf raises", "dfd 1 inch pickups (ccw)", "dfd 1 inch pickups (cw)", "dfd 90 knee bends", "dfd 90 knees", "dfd alternate hand pickups", "dfd giant flutters", "double toe lunge (left)", "double toe lunge (right)", "double toe split stance (l)", "double toe split stance (r)", "downward facing dog", "free squat hops", "free squat jumps", "free squats", "free squats on toes", "lateral lunge (left)", "lateral lunge (right)", "locked skier calf raises", "lunge hold (left)", "lunge hold (right)", "mountain climbers", "power v's", "same side reaches", "single leg extensions (left)", "single leg extensions (right)", "single leg pickup (left)", "single leg pickup (right)", "skier", "skier hand cycles", "skier toe raises", "slp extended (left)", "slp extended (right)", "spider contractions", "split stance (left)", "split stance (right)", "together reaches"], "routine": true, "steps": [["S", "First series: standing"], ["Skier", 10, "s"], ["Single Leg Pickup (Right)", 10, "s"], ["Single Leg Pickup (Left)", 10, "s"], ["Skier Toe Raises", 8, "reps"], ["Split Stance (Right)", 10, "s"], ["Split Stance (Left)", 10, "s"], ["Skier Hand Cycles", 8, "reps"], ["Calf Raises", 8, "reps"], ["Free Squats", 8, "reps"], ["Bar Duck 90 Hips (Right)", 10, "s"], ["Bar Duck 90 Hips (Left)", 10, "s"], ["Free Squats on Toes", 8, "reps"], ["S", "Next series: hands and feet"], ["Alternate Reaches", 10, "reps"], ["Advanced Plank", 10, "s"], ["Same Side Reaches", 10, "reps"], ["Adv. Plank Flutter Foot", 10, "s"], ["Downward Facing Dog", 10, "s"], ["DFD 90 Knees", 10, "s"], ["DFD 1 Inch Pickups (CW)", 10, "s"], ["Advanced Plank", 10, "s"], ["S", "Next series: back"], ["Arms and Legs Up", 10, "s"], ["Single Leg Extensions (Right)", 8, "reps"], ["Arms and Legs Up Glides", 8, "reps"], ["Single Leg Extensions (Left)", 8, "reps"], ["Spider Contractions", 10, "reps"], ["Arms and Legs Up Glides", 8, "reps"], ["Power V's", 6, "reps"], ["90 Knees Contractions", 10, "reps"], ["S", "Next series: hands and feet"], ["Adv. Plank Giant Flutters", 8, "reps"], ["DFD Giant Flutters", 8, "reps"], ["Advanced Pushups", 8, "reps"], ["DFD 1 Inch Pickups (CCW)", 10, "s"], ["S", "Next series: standing"], ["Skier", 10, "s"], ["Break Downs", 10, "s"], ["Double Toe Split Stance (R)", 10, "s"], ["Break Downs", 10, "s"], ["Double Toe Split Stance (L)", 10, "s"], ["Lunge Hold (Right)", 10, "s"], ["Double Toe Lunge (Right)", 10, "s"], ["Lunge Hold (Left)", 10, "s"], ["Double Toe Lunge (Left)", 10, "s"], ["Skier", 10, "s"], ["Free Squat Hops", 8, "reps"], ["Free Squats on Toes", 8, "reps"], ["Locked Skier Calf Raises", 8, "reps"], ["Calf Raise Hand Cycles", 8, "reps"], ["Skier Hand Cycles", 8, "reps"], ["Skier", 10, "s"], ["SLP Extended (Right)", 10, "s"], ["Single Leg Extensions (Right)", 6, "reps"], ["SLP Extended (Left)", 10, "s"], ["Single Leg Extensions (Left)", 6, "reps"], ["Free Squat Hops", 8, "reps"], ["Lateral Lunge (Right)", 10, "s"], ["Lateral Lunge (Left)", 10, "s"], ["Free Squat Jumps", 8, "reps"], ["Bar Duck 90 Hips (Right)", 10, "s"], ["Bar Duck 90 Hips (Left)", 10, "s"], ["Skier Toe Raises", 8, "reps"], ["S", "Next series: hands and feet"], ["DFD Alternate Hand Pickups", 8, "reps"], ["Mountain Climbers", 10, "s"], ["S", "Next series: belly"], ["Alternate Reaches", 10, "reps"], ["Together Reaches", 8, "reps"], ["Same Side Reaches", 10, "reps"], ["S", "Next series: hands and feet"], ["Adv. Plank 90 Knee Bends", 8, "reps"], ["DFD 90 Knee Bends", 8, "reps"], ["S", "Next series: standing"], ["Skier", 10, "s"]], "mins": 26, "still": true, "reel": "Powerform's Bard outline (your 9 screenshots): every move's seconds or reps come straight from it, in its exact order."}
+ {"id": "bard-routine", "n": "Bard 1", "c": "c24", "s": 0, "e": 0, "sets": 1, "reps": 67, "u": "reps", "side": 0, "load": 0, "rates": [4, 3, 4, 4, 2, 2], "primary": "Full body: legs, hips, core", "secondary": "Shoulders, back, calves", "good": "A full-body follow-along flow: 67 moves, 10 seconds each. Standing balance, plank and back series in one go.", "cue": "Press Start and follow along. A voice calls the next move just before the beeps. Tap any move to jump to it.", "tags": ["Mobility", "Core", "Balance", "Bodyweight", "Full body"], "hidden": ["powerform", "bard", "routine", "flow", "follow along", "90 knees contractions", "adv. plank 90 knee bends", "adv. plank flutter foot", "adv. plank giant flutters", "advanced plank", "advanced pushups", "alternate reaches", "arms and legs up", "arms and legs up glides", "bar duck 90 hips (left)", "bar duck 90 hips (right)", "break downs", "calf raise hand cycles", "calf raises", "dfd 1 inch pickups (ccw)", "dfd 1 inch pickups (cw)", "dfd 90 knee bends", "dfd 90 knees", "dfd alternate hand pickups", "dfd giant flutters", "double toe lunge (left)", "double toe lunge (right)", "double toe split stance (l)", "double toe split stance (r)", "downward facing dog", "free squat hops", "free squat jumps", "free squats", "free squats on toes", "lateral lunge (left)", "lateral lunge (right)", "locked skier calf raises", "lunge hold (left)", "lunge hold (right)", "mountain climbers", "power v's", "same side reaches", "single leg extensions (left)", "single leg extensions (right)", "single leg pickup (left)", "single leg pickup (right)", "skier", "skier hand cycles", "skier toe raises", "slp extended (left)", "slp extended (right)", "spider contractions", "split stance (left)", "split stance (right)", "together reaches", "bard 1", "bard 2", "bard 3", "10 seconds", "30 seconds", "1 minute"], "routine": true, "steps": [["S", "First series: standing"], ["Skier"], ["Single Leg Pickup (Right)"], ["Single Leg Pickup (Left)"], ["Skier Toe Raises"], ["Split Stance (Right)"], ["Split Stance (Left)"], ["Skier Hand Cycles"], ["Calf Raises"], ["Free Squats"], ["Bar Duck 90 Hips (Right)"], ["Bar Duck 90 Hips (Left)"], ["Free Squats on Toes"], ["S", "Next series: hands and feet"], ["Alternate Reaches"], ["Advanced Plank"], ["Same Side Reaches"], ["Adv. Plank Flutter Foot"], ["Downward Facing Dog"], ["DFD 90 Knees"], ["DFD 1 Inch Pickups (CW)"], ["Advanced Plank"], ["S", "Next series: back"], ["Arms and Legs Up"], ["Single Leg Extensions (Right)"], ["Arms and Legs Up Glides"], ["Single Leg Extensions (Left)"], ["Spider Contractions"], ["Arms and Legs Up Glides"], ["Power V's"], ["90 Knees Contractions"], ["S", "Next series: hands and feet"], ["Adv. Plank Giant Flutters"], ["DFD Giant Flutters"], ["Advanced Pushups"], ["DFD 1 Inch Pickups (CCW)"], ["S", "Next series: standing"], ["Skier"], ["Break Downs"], ["Double Toe Split Stance (R)"], ["Break Downs"], ["Double Toe Split Stance (L)"], ["Lunge Hold (Right)"], ["Double Toe Lunge (Right)"], ["Lunge Hold (Left)"], ["Double Toe Lunge (Left)"], ["Skier"], ["Free Squat Hops"], ["Free Squats on Toes"], ["Locked Skier Calf Raises"], ["Calf Raise Hand Cycles"], ["Skier Hand Cycles"], ["Skier"], ["SLP Extended (Right)"], ["Single Leg Extensions (Right)"], ["SLP Extended (Left)"], ["Single Leg Extensions (Left)"], ["Free Squat Hops"], ["Lateral Lunge (Right)"], ["Lateral Lunge (Left)"], ["Free Squat Jumps"], ["Bar Duck 90 Hips (Right)"], ["Bar Duck 90 Hips (Left)"], ["Skier Toe Raises"], ["S", "Next series: hands and feet"], ["DFD Alternate Hand Pickups"], ["Mountain Climbers"], ["S", "Next series: belly"], ["Alternate Reaches"], ["Together Reaches"], ["Same Side Reaches"], ["S", "Next series: hands and feet"], ["Adv. Plank 90 Knee Bends"], ["DFD 90 Knee Bends"], ["S", "Next series: standing"], ["Skier"]], "still": true, "reel": "Powerform's Bard outline (your 9 screenshots), every move in its exact order. The even 10, 30 or 60 seconds per move is your own version.", "sec": 10}
 ];
+/* Bard 2 and 3 are Bard 1 with longer moves. sec = seconds for every move. */
+{const at=EX.findIndex(e=>e.id==="bard-routine"),b=EX[at];
+EX.splice(at+1,0,{...b,id:"bard-2",n:"Bard 2",sec:30,good:b.good.replace("10 seconds","30 seconds")},{...b,id:"bard-3",n:"Bard 3",sec:60,good:b.good.replace("10 seconds","1 minute")});
+EX.filter(e=>e.sec).forEach(e=>{let m=0,br=0;e.steps.forEach((x,i)=>{if(x[0]!=="S")m++;else if(i)br++});e.mins=Math.round((m*e.sec+(m-1-br)*2+br*10)/60)})}
+/* Bard moves: how to say it, what to do, and a drawing (two frames flip while the move runs).
+   Pose string: h head, t torso, l/a near leg/arm, k/b far leg/arm, s shoulders (front view). g:1 = the motion is a best guess. */
+const BP={
+st:"h60,17;t60,29 59,52;k59,52 60,71 59,89 67,90;l59,52 60,71 59,89 67,90;b60,29 62,41 62,54;a60,29 59,42 61,54",
+toes:"h61,12;t61,24 60,47;l60,47 61,66 59,83 66,90;a61,24 60,37 62,49",
+sq:"h66,38;t63,50 45,70;l45,70 66,72 58,89 67,90;a63,50 76,51 89,50",
+sqt:"h66,36;t63,48 46,68;l46,68 67,71 58,84 66,90;a63,48 76,49 89,48",
+ski:"h73,22;t67,33 47,53;l47,53 60,69 53,89 62,90;b67,33 70,45 72,57;a67,33 66,45 67,58",
+ski2:"h72,19;t66,30 50,52;l50,52 58,70 54,89 63,90;a66,30 66,43 66,56",
+skiT:"h72,19;t66,30 50,52;l50,52 58,70 54,89 62,83;a66,30 66,43 66,56",
+skiH:"h74,17;t68,28 48,48;l48,48 61,64 54,83 61,90;a68,28 67,40 68,53",
+slp:"h60,17;s51,30 69,30;t60,31 60,51;l65,53 64,72 63,91;l55,53 50,69 54,82;a51,30 47,43 47,56;a69,30 73,43 73,56",
+split:"h60,17;s51,30 69,30;t60,31 60,51;k65,53 65,69 63,84;l55,53 56,72 58,92;a51,30 47,43 47,56;a69,30 73,43 73,56",
+hcA:"h60,25;s50,38 70,38;t60,39 60,58;l54,60 50,75 52,91;l66,60 70,75 68,91;a50,38 46,51 56,59;a70,38 74,51 64,59",
+hcB:"h60,25;s50,38 70,38;t60,39 60,58;l54,60 50,75 52,91;l66,60 70,75 68,91;a50,38 42,48 50,41;a70,38 78,48 70,41",
+ccA:"h60,17;s51,30 69,30;t60,31 60,51;l55,53 54,72 54,91;l65,53 66,72 66,91;a51,30 46,43 56,52;a69,30 74,43 64,52",
+ccB:"h60,11;s51,24 69,24;t60,25 60,45;l55,47 54,66 54,84 54,91;l65,47 66,66 66,84 66,91;a51,24 42,33 51,27;a69,24 78,33 69,27",
+duck:"h91,35;t80,42 55,50;l55,50 57,70 55,89 64,90;k55,50 36,49 16,47 13,40;a80,42 70,51 58,52",
+quad:"h85,57;t75,64 47,68;k47,68 45,89 26,89;l47,68 45,89 26,89;b75,64 77,77 77,90;a75,64 75,77 75,90",
+quadX:"h85,57;t75,64 47,68;l47,68 45,89 26,89;k47,68 29,66 10,64;b75,64 77,77 77,90;a75,64 90,60 104,56",
+quadS:"h85,57;t75,64 47,68;k47,68 45,89 26,89;l47,68 29,66 10,64;b75,64 77,77 77,90;a75,64 90,60 104,56",
+ap:"h90,81;t79,73 53,50;k53,50 38,69 23,86 30,90;l53,50 38,69 23,86 30,90;b79,73 83,90 100,90;a79,73 82,90 99,90",
+apF:"h90,81;t79,73 53,50;k53,50 38,69 23,86 30,90;l53,50 36,65 19,78 24,84;a79,73 82,90 99,90",
+apG:"h90,81;t79,73 53,50;k53,50 38,69 23,86 30,90;l53,50 34,39 15,29 11,24;a79,73 82,90 99,90",
+apK:"h90,79;t79,71 49,60;l49,60 47,79 28,84 33,90;a79,71 82,90 99,90",
+dd:"h83,80;t75,70 51,47;k51,47 36,68 21,86 28,90;l51,47 36,68 21,86 28,90;b75,70 86,80 98,90;a75,70 85,81 96,90",
+ddH:"h83,80;t75,70 51,47;k51,47 36,68 21,86 28,90;l51,47 36,68 21,86 28,90;b75,70 86,81 97,90;a75,70 88,75 100,80",
+ddG:"h83,80;t75,70 51,47;k51,47 36,68 21,86 28,90;l51,47 32,36 14,25 10,20;a75,70 85,81 96,90",
+ddP:"h90,85;t79,77 51,49;k51,49 36,69 21,86 28,90;l51,49 36,69 21,86 28,90;a79,77 85,66 97,90",
+ddC:"h83,80;t75,70 51,47;b75,70 85,81 96,90;k51,47 36,68 21,86 28,90;l51,47 36,68 21,86 28,90;a75,70 87,72 80,62",
+mc:"h86,72;t76,64 49,55;k49,55 34,71 20,86 27,90;l49,55 68,68 54,80 59,86;a76,64 84,77 92,90",
+dk:"h87,62;t76,65 47,61;k47,61 45,80 26,84 29,90;l47,61 45,80 26,84 29,90;b76,65 80,78 82,90;a76,65 78,78 80,90",
+up:"h27,84;t39,87 64,87;k64,87 67,67 69,47 63,44;l64,87 65,67 66,47 60,44;b39,87 41,71 42,56;a39,87 39,71 39,56",
+gl:"h27,84;t39,87 64,87;k64,87 82,75 100,64 99,57;l64,87 82,75 100,64 99,57;a39,87 26,77 13,66",
+sleA:"h27,84;t39,87 64,87;k64,87 78,69 88,90 96,90;l64,87 65,67 66,47 60,44;a39,87 52,91 64,91",
+sleB:"h27,84;t39,87 64,87;k64,87 78,69 88,90 96,90;l64,87 68,67 87,62 88,55;a39,87 52,91 64,91",
+spA:"h27,84;t39,87 64,87;l64,87 69,67 89,65 90,57;a39,87 35,73 20,73",
+spB:"h42,65;t46,75 64,87;l64,87 63,66 82,62 83,54;a46,75 58,73 62,62",
+nkA:"h27,84;t39,87 64,87;l64,87 69,67 89,65 90,57;a39,87 36,74 25,81",
+nkB:"h38,69;t45,78 64,87;l64,87 66,66 86,63 87,55;a45,78 52,67 39,66",
+pv:"h43,54;t47,65 64,87;l64,87 78,71 92,55 88,50;a47,65 62,60 77,55",
+bdA:"h60,17;s51,30 69,30;t60,31 60,51;l55,53 51,72 50,91;l65,53 69,72 70,91;a51,30 46,43 45,56;a69,30 74,43 75,56",
+bdB:"h60,29;s51,42 69,42;t60,43 60,62;l55,64 47,76 50,91;l65,64 73,76 70,91;a51,42 44,53 52,61;a69,42 76,53 68,61",
+dts:"h59,15;t58,27 57,51;k57,51 51,69 40,83 45,90;l57,51 64,69 72,83 78,90;b58,27 60,40 62,52;a58,27 56,40 58,53",
+lhF:"h60,23;s51,36 69,36;t60,37 60,56;k65,58 67,75 66,85;l55,58 51,72 52,92;a51,36 46,49 46,62;a69,36 74,49 74,62",
+dtl:"h58,25;t57,37 56,61;k56,61 49,80 29,81 26,90;l56,61 76,64 74,83 81,90;a57,37 56,50 58,62",
+hpA:"h60,31;s51,44 69,44;t60,45 60,63;l55,65 47,77 52,91;l65,65 73,77 68,91;a51,44 46,56 47,68;a69,44 74,56 73,68",
+hpB:"h60,8;s51,21 69,21;t60,22 60,42;l55,44 54,62 54,79 54,84;l65,44 66,62 66,79 66,84;a51,21 45,33 43,45;a69,21 75,33 77,45",
+jpB:"h60,14;s51,27 69,27;t60,28 60,46;l55,48 54,63 54,77 54,81;l65,48 66,63 66,77 66,81;a51,27 45,15 45,3;a69,27 75,15 75,3",
+sx:"h58,15;t57,27 57,51;k57,51 58,70 57,89 65,90;l57,51 76,51 95,49 97,42;a57,27 54,40 56,52",
+sk:"h58,15;t57,27 57,51;k57,51 58,70 57,89 65,90;l57,51 76,51 76,70 84,71;a57,27 54,40 56,52",
+ll:"h50,21;s41,34 59,33;t50,35 52,55;l47,57 41,73 42,91;l57,57 75,74 93,89;a41,34 38,46 51,43;a59,33 64,45 53,43",
+be:"h87,82;t75,87 50,88;k50,88 30,89 11,90;l50,88 30,89 11,90;b75,87 91,89 106,90;a75,87 91,89 106,90",
+beX:"h87,79;t75,85 50,88;l50,88 30,89 11,90;k50,88 31,81 12,74;b75,85 91,89 106,90;a75,85 90,77 104,69",
+beT:"h87,77;t75,83 50,88;k50,88 31,81 12,74;l50,88 31,80 12,72;b75,83 90,76 104,69;a75,83 90,75 104,67",
+beS:"h87,79;t75,85 50,88;k50,88 30,89 11,90;l50,88 31,81 12,74;b75,85 91,89 106,90;a75,85 90,77 104,69"
+};
+const BM={
+"Skier":{v:"Skier",p:["ski"],d:"Hold a half squat like a ski racer: knees bent, hips back, back flat, arms hanging down."},
+"Single Leg Pickup":{v:"Single leg pickup",p:["slp"],d:"Balance on one leg with the named leg lifted just off the floor."},
+"Skier Toe Raises":{v:"Skier toe raises",p:["ski2","skiT"],d:"From the skier position, lift your toes up and set them back down.",g:1},
+"Split Stance":{v:"Split stance",p:["split"],d:"Stand with one foot in front of the other in a narrow line and hold."},
+"Skier Hand Cycles":{v:"Skier hand cycles",p:["hcA","hcB"],d:"Stay in the skier position and circle your hands in front of you.",g:1},
+"Calf Raises":{v:"Calf raises",p:["st","toes"],d:"Rise up onto your toes, then lower slowly."},
+"Free Squats":{v:"Free squats",p:["st","sq"],d:"Bodyweight squats: sit back and down, then stand up tall."},
+"Bar Duck 90 Hips":{v:"Bar duck ninety hips",p:["duck"],d:"Balance on one leg, tip forward and hold the other leg straight out behind you."},
+"Free Squats on Toes":{v:"Free squats on toes",p:["toes","sqt"],d:"Squat with your heels off the floor the whole time."},
+"Alternate Reaches":{v:"Alternate reaches",p:["quad","quadX"],d:"On hands and knees, reach one arm forward and the opposite leg back. Switch each time."},
+"Same Side Reaches":{v:"Same side reaches",p:["quad","quadS"],d:"On hands and knees, reach the arm and leg on the same side. Switch each time."},
+"Advanced Plank":{v:"Advanced plank",p:["ap"],d:"On your forearms and toes with your hips up high. Hold."},
+"Adv. Plank Flutter Foot":{v:"Advanced plank flutter foot",p:["ap","apF"],d:"Hold the forearm plank with hips high and make small, quick foot lifts, switching feet.",g:1},
+"Downward Facing Dog":{v:"Downward facing dog",p:["dd"],d:"Hands and feet on the floor, hips up high in an upside-down V. Hold."},
+"DFD 90 Knees":{v:"Down dog, ninety knees",p:["dk"],d:"On hands and toes with your knees bent to 90 degrees, hovering off the floor. Hold."},
+"DFD 1 Inch Pickups":{v:"Down dog one inch pickups",p:["dd","ddH"],d:"In down dog, lift one hand or foot an inch at a time, working around in a circle.",g:1},
+"Arms and Legs Up":{v:"Arms and legs up",p:["up"],d:"On your back, arms and legs straight up to the ceiling. Hold."},
+"Single Leg Extensions":{v:"Single leg extensions",p:["sleB","sleA"],d:"On your back with one foot on the floor, bend and straighten the other leg toward the ceiling."},
+"Arms and Legs Up Glides":{v:"Arms and legs up glides",p:["up","gl"],d:"From arms and legs up, glide them away from each other, then back together.",g:1},
+"Spider Contractions":{v:"Spider contractions",p:["spA","spB"],d:"On your back with knees at 90 degrees, crunch your elbows and knees together.",g:1},
+"Power V's":{v:"Power vees",p:["up","pv"],d:"From arms and legs up, lift your chest and reach for your feet to make a V.",g:1},
+"90 Knees Contractions":{v:"Ninety knees contractions",p:["nkA","nkB"],d:"Crunches with your hands behind your head and your knees held at 90 degrees."},
+"Adv. Plank Giant Flutters":{v:"Advanced plank giant flutters",p:["ap","apG"],d:"In the forearm plank with hips high, swing one straight leg up high, then switch.",g:1},
+"DFD Giant Flutters":{v:"Down dog giant flutters",p:["dd","ddG"],d:"In down dog, swing one straight leg up high, then switch.",g:1},
+"Advanced Pushups":{v:"Advanced pushups",p:["dd","ddP"],d:"Pushups from down dog: hips stay high and your head goes toward the floor.",g:1},
+"Break Downs":{v:"Break downs",p:["bdA","bdB"],d:"Stand with feet hip-width apart and drop quickly into a low, ready position, then come back up.",g:1},
+"Double Toe Split Stance":{v:"Double toe split stance",p:["dts"],d:"One foot in front, one behind, up on the toes of both feet. Hold."},
+"Lunge Hold":{v:"Lunge hold",p:["lhF"],d:"Hold a lunge with the named leg in front."},
+"Double Toe Lunge":{v:"Double toe lunge",p:["dtl"],d:"Hold a deep lunge with both heels off the floor."},
+"Free Squat Hops":{v:"Free squat hops",p:["hpA","hpB"],d:"Squat, then hop up. Land softly and go straight into the next one."},
+"Locked Skier Calf Raises":{v:"Locked skier calf raises",p:["ski","skiH"],d:"Stay locked in the skier position and lift only your heels."},
+"Calf Raise Hand Cycles":{v:"Calf raise hand cycles",p:["ccA","ccB"],d:"Calf raises while you circle your hands in front of you.",g:1},
+"SLP Extended":{v:"Single leg pickup extended",p:["sx"],d:"Stand on one leg and hold the other straight out in front."},
+"Single Leg Extensions|standing":{v:"Single leg extensions, standing",p:["sk","sx"],d:"Stand on one leg with the other knee up, then straighten and bend that leg."},
+"Lateral Lunge":{v:"Lateral lunge",p:["ll"],d:"Step wide and bend one knee, keeping the other leg straight. Hold."},
+"Free Squat Jumps":{v:"Free squat jumps",p:["hpA","jpB"],d:"Squat, then jump as high as you can. Land softly."},
+"DFD Alternate Hand Pickups":{v:"Down dog alternate hand pickups",p:["dd","ddC"],d:"In down dog, pick up one hand, set it down, then the other.",g:1},
+"Mountain Climbers":{v:"Mountain climbers",p:["dd","mc"],d:"From hands and feet, drive one knee toward your chest, then switch quickly."},
+"Alternate Reaches|belly":{v:"Alternate reaches, on your belly",p:["be","beX"],d:"Lying on your belly, lift one arm and the opposite leg. Switch each time."},
+"Together Reaches|belly":{v:"Together reaches",p:["be","beT"],d:"Lying on your belly, lift both arms and both legs together."},
+"Same Side Reaches|belly":{v:"Same side reaches, on your belly",p:["be","beS"],d:"Lying on your belly, lift the arm and leg on the same side. Switch each time."},
+"Adv. Plank 90 Knee Bends":{v:"Advanced plank ninety knee bends",p:["ap","apK"],d:"From the forearm plank with hips high, bend your knees to 90 degrees, then straighten."},
+"DFD 90 Knee Bends":{v:"Down dog ninety knee bends",p:["dd","dk"],d:"From down dog, bend your knees to 90 degrees, then straighten."}
+};
+const bmSplit=n=>{const m=n.match(/^(.*?) \((Right|Left|R|L|CW|CCW)\)$/);return m?[m[1],{R:"Right",L:"Left"}[m[2]]||m[2]]:[n,""]};
+/* the move at step i, or null when the routine's moves have no drawing */
+const bm=(e,i)=>{const x=e.steps[i];if(!x||x[0]==="S")return null;const [b,sd]=bmSplit(x[0]);let j=i;while(j>=0&&e.steps[j][0]!=="S")j--;
+  const sec=j>=0?(e.steps[j][1].split(": ")[1]||""):"",m=BM[b+"|"+sec]||BM[b];return m?{m,sd}:null};
+const bmPose=s=>{let far="",near="",head="";s.split(";").forEach(q=>{const c=q[0],p=q.slice(1);
+  if(c==="h"){const [x,y]=p.split(",");head=`<circle cx="${x}" cy="${y}" r="7.5" class="bh"/>`;return}
+  const l=`<polyline points="${p}" class="b${c}"/>`;if(c==="k"||c==="b")far+=l;else near+=l});return far+near+head};
+const bmPic=(e,i,live)=>{const r=bm(e,i);if(!r)return "";const f=r.sd==="Left"?` transform="translate(120 0) scale(-1 1)"`:"",p=live?r.m.p:r.m.p.slice(-1);
+  return `<svg class="bmp${p.length>1?" two":""}" viewBox="0 0 120 97" aria-hidden="true"><path d="M4 94.5H116" class="bf"/><g${f}>${p.map(k=>`<g>${bmPose(BP[k])}</g>`).join("")}</g></svg>`};
+const bmHow=(e,i)=>{const r=bm(e,i);return r?esc(r.m.d)+(r.m.g?` <span class="bmg">(The movement is my best guess.)</span>`:""):""};
+const bmSay=(e,i)=>{const r=bm(e,i);if(!r)return e.steps[i][0];const s={Right:", right",Left:", left",CW:", clockwise",CCW:", counter clockwise"}[r.sd]||"";return r.m.v+s};
+
 const SETS=[
  {id:"set-tendon",n:"Speed and injury-proofing",c:"c2",s:0,e:9,ex:["hip-flexor-raise","copenhagen","nordic"],rates:[2,4,4,2,4,3],
   good:"Faster, sturdier legs. Strong hip flexors, inner thighs and hamstrings drive sprinting and cutting, and they're the spots that usually get strained. Do it twice a week.",tags:["Speed","Injury prevention","Athletic"]},
@@ -686,7 +813,7 @@ let list=[],logs={},day=null;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){list=s.list||list;logs=s.logs||{};day=s.day||null}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({list,logs,day}))}catch(e){}};
 const meter=v=>`<div class="m">${[1,2,3,4,5].map(i=>`<i class="${i<=v?"f":""}"></i>`).join("")}</div>`;
-const rx=e=>e.routine?`${e.steps.filter(x=>x[0]!=="S").length} moves in order · about ${e.mins} min`:e.custom?cuSum(e):`${e.sets} × ${e.reps}${e.u==="sec"?" s":""}${e.side?" each side":""}`;
+const rx=e=>e.routine?`${e.steps.filter(x=>x[0]!=="S").length} moves${e.sec?`, ${e.sec===60?"1 min":e.sec+" s"} each`:" in order"} · about ${e.mins} min`:e.custom?cuSum(e):`${e.sets} × ${e.reps}${e.u==="sec"?" s":""}${e.side?" each side":""}`;
 const has=k=>k.startsWith("set:")?setById[k.slice(4)].ex.every(i=>list.includes("ex:"+i)):list.includes(k);
 
 const vid=(id,extra="")=>exById[id]&&exById[id].ig?`<div class="igbox"><iframe src="${igEmbed(exById[id].ig)}" loading="lazy" scrolling="no" title="Instagram reel"></iframe></div>`:isLib(id)?libVid(id):isCu(id)?cuTile(id,true):(exById[id]||{}).still?`<img class="still" src="ex/${id}.jpg" alt="">`:`<video src="ex/${id}.mp4" poster="ex/${id}.jpg" muted playsinline loop ${extra}></video>`;
@@ -759,7 +886,7 @@ function details(k){
     h=`<h3>${esc(e.n)}</h3><p class="soft">From <a class="src" href="${SRC[e.c][1]}">${SRC[e.c][2]?esc(SRC[e.c][2]):`@${esc(SRC[e.c][0])} on Instagram`}</a></p>
     ${s?`<p class="from">Part of the <button type="button" data-info="set:${s.id}">${esc(s.n)}</button> set</p>`:""}
     ${e.ig?`<div class="igcap"><iframe src="${igEmbed(e.ig,1)}" title="Instagram reel"></iframe></div><button type="button" class="next" data-review="${e.ig}">Edit this card</button>`:`<div style="border-radius:16px;overflow:hidden;background:#000;margin:10px 0;aspect-ratio:9/12">${vid(e.id,'autoplay preload="auto" style="width:100%;height:100%;object-fit:cover"')}</div>`}
-    <p><b>${rx(e)}</b>${e.load?` · ${e.load} lb`:" · bodyweight"}</p><p class="eql"><b>Equipment:</b> ${e.eq.length?e.eq.map(q=>EQL[q]).join(", "):"none"} · ${homeOK(e)?"✓ you can do this at home":"gym"}</p><p class="soft">${esc(e.cue)}</p>${e.routine?`<details class="rtl"><summary>See all ${e.steps.filter(x=>x[0]!=="S").length} moves in order</summary>${e.steps.map(x=>x[0]==="S"?`<p class="rth">${esc(x[1])}</p>`:`<div class="rtli"><span>${esc(x[0])}</span><small>${x[2]==="s"?x[1]+" s":x[1]+" reps"}</small></div>`).join("")}</details>`:""}
+    <p><b>${rx(e)}</b>${e.load?` · ${e.load} lb`:" · bodyweight"}</p><p class="eql"><b>Equipment:</b> ${e.eq.length?e.eq.map(q=>EQL[q]).join(", "):"none"} · ${homeOK(e)?"✓ you can do this at home":"gym"}</p><p class="soft">${esc(e.cue)}</p>${e.routine?`<details class="rtl"><summary>See all ${e.steps.filter(x=>x[0]!=="S").length} moves in order</summary>${e.steps.map((x,i)=>x[0]==="S"?`<p class="rth">${esc(x[1])}</p>`:bm(e,i)?`<div class="rtli pic"><span class="bmt">${bmPic(e,i,true)}</span><div><b>${esc(x[0])}</b><p>${bmHow(e,i)}</p></div></div>`:`<div class="rtli"><span>${esc(x[0])}</span><small>${x[2]==="s"?x[1]+" s":x[1]+" reps"}</small></div>`).join("")}</details>`:""}
     ${e.mine?`<p class="why">You entered these numbers. Send the link to Claude for research-based ones and a trimmed clip.</p>`:`<p class="why"><b>Where these numbers come from:</b> ${e.reel?`the reel: ${esc(e.reel)}`:e.c==="c5"?"the reel: the creator suggests 2–3 sets of 8–15 reps for strength moves, and fewer, quality reps for jumps.":`the reel doesn't say, so this is a suggestion. ${esc(why(e.id))}`}</p>`}
     <h4>Your progress</h4>${progTip(e.id,false)}${(()=>{const H=histOf(e.id);return H.length?`<div class="hl">${H.map(x=>`<div><span>${fmtDay(x.t)}</span><small>${setsLine(x)}</small></div>`).join("")}</div>`:""})()}
     <h4>Primary muscles</h4><p>${esc(e.primary)}</p><h4>Secondary muscles</h4><p class="soft">${esc(e.secondary)}</p>
@@ -864,15 +991,22 @@ function search(){$("chips").hidden=stab==="lib";if(stab==="lib"){libSearch();re
 /* today */
 function getLog(id){const e0=exById[id];if(e0&&e0.routine){let L=logs[id];if(!L||!L.length||!Array.isArray(L[0].st))L=logs[id]=[{d:false,st:[]}];L.length=1;return L}if(e0&&e0.custom){let L=logs[id];if(!L||!L.length)L=logs[id]=[{d:false}];L.length=1;e0.fields.forEach((f,i)=>{if(L[0]["c"+i]==null)L[0]["c"+i]=+f.v||0});Object.keys(L[0]).forEach(k=>{if(k[0]==="c"&&+k.slice(1)>=e0.fields.length)delete L[0][k]});return L}if(!logs[id]){const e=exById[id];let l=e.load;const q=(e.eq||[]).find(x=>(HOME.w[x]||[]).length);if(q&&l){const ws=HOME.w[q];l=ws.reduce((a,w)=>Math.abs(w-e.load)<Math.abs(a-e.load)?w:a,ws[0])}logs[id]=Array.from({length:e.sets},()=>({r:e.reps,l,d:false}))}return logs[id]}
 function stepper(id,si,f,val,unit){return `<div class="stp"><span class="ch l" aria-hidden="true">‹</span><div class="val" tabindex="0" role="spinbutton" aria-label="${f==="l"?"Weight":unit==="sec"?"Seconds":"Reps"}, drag left or right" aria-valuenow="${val}" data-dr="${id}|${si}|${f}"><b>${val}</b><small>${f==="l"&&!+val?"bodyweight":unit}</small></div><span class="ch r" aria-hidden="true">›</span></div>`}
-/* routine player: runs the moves in order. Timed moves use "Timed moves" seconds, rep moves use reps x "Per rep".
+/* routine player: runs the moves in order. A routine with "sec" gives every move that many seconds. Timed moves use "Timed moves" seconds, rep moves use reps x "Per rep".
    With Auto next on, the next move starts after "Next after" seconds, or "Series break" seconds when a new series starts. */
 let RT=null,wl=null,actx=null;
-const rtS=id=>{const L=getLog(id)[0];if(L.rv!==2){if(L.rep===3)L.rep=4;L.rv=2}[["mv",10],["rep",4],["gap",2],["brk",10]].forEach(([k,v])=>{if(L[k]==null)L[k]=v});if(L.auto==null)L.auto=true;return L};
-const rtDur=(id,i)=>{const x=exById[id].steps[i],L=rtS(id);return Math.max(1,x[2]==="s"?L.mv:x[1]*L.rep)};
+const rtS=id=>{const L=getLog(id)[0];if(L.rv!==2){if(L.rep===3)L.rep=4;L.rv=2}[["mv",10],["rep",4],["gap",2],["brk",10]].forEach(([k,v])=>{if(L[k]==null)L[k]=v});if(L.auto==null)L.auto=true;if(L.voice==null)L.voice=true;return L};
+const rtDur=(id,i)=>{const x=exById[id].steps[i],L=rtS(id);if(exById[id].sec)return exById[id].sec;return Math.max(1,x[2]==="s"?L.mv:x[1]*L.rep)};
 const rtNext=(id,from)=>{const e=exById[id],st=new Set(getLog(id)[0].st);for(let j=from+1;j<e.steps.length;j++)if(e.steps[j][0]!=="S"&&!st.has(j))return j;return -1};
 const rtBrk=(id,a,b)=>exById[id].steps.slice(a+1,b).some(x=>x[0]==="S");
 const wake=on=>{try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>wl=w).catch(()=>{});if(!on&&wl){wl.release();wl=null}}catch(_){}};
 const tone=(f,ms)=>{try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+ms/1000)}catch(_){}};
+/* voice: calls the next move 6 s before the current one ends, so it finishes before the 3-2-1 beeps */
+let utt=null,rtCalled=-1;
+const hush=()=>{try{speechSynthesis.cancel()}catch(_){}};
+const say=(id,t)=>{if(!rtS(id).voice)return;try{speechSynthesis.cancel();utt=new SpeechSynthesisUtterance(t);utt.lang="en-US";utt.rate=1.05;speechSynthesis.speak(utt)}catch(_){}};
+const rtCall=(id,i)=>{const e=exById[id],j=rtNext(id,i);if(j<0){say(id,"Last move, almost done");return}
+  if(rtBrk(id,i,j)&&rtS(id).brk>0){let s=j;while(e.steps[s][0]!=="S")s--;say(id,e.steps[s][1].replace(":",","));return}
+  rtCalled=j;say(id,"Next, "+bmSay(e,j))};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
 const rtCount=id=>exById[id].steps.filter(x=>x[0]!=="S").length;
 const rtBlock=id=>{const e=exById[id],L=rtS(id),done=new Set(L.st),on=RT&&RT.id===id;let n=0;const nxt=on?RT.i:rtNext(id,-1);
@@ -880,29 +1014,33 @@ const rtBlock=id=>{const e=exById[id],L=rtS(id),done=new Set(L.st),on=RT&&RT.id=
   return `<div class="exr"><div class="nm">${esc(e.n)}<span>${rx(e)}</span></div>
   <div class="rtctl"><button type="button" class="rtgo" data-rtgo="${id}">${on?(RT.paused?"▶ Resume":"❚❚ Pause"):nxt<0?"✓ All done":done.size?"▶ Continue":"▶ Start"}</button><button type="button" class="rm" data-rtskip="${id}"${on?"":" disabled"}>Skip ›</button></div>
   <p class="rtc${on&&RT.phase!=="move"?" wait":""}">${status}</p>
-  <details class="rtset"><summary>Timing · moves ${L.mv} s · next after ${L.gap} s · series break ${L.brk} s</summary>
-   <div class="rsg"><div><span>Timed moves</span>${stepper(id,0,"mv",L.mv,"s")}</div><div><span>Per rep</span>${stepper(id,0,"rep",L.rep,"s")}</div>
+  <details class="rtset"><summary>Timing and voice · moves ${e.sec||L.mv} s · next after ${L.gap} s · series break ${L.brk} s</summary>
+   <div class="rsg">${e.sec?"":`<div><span>Timed moves</span>${stepper(id,0,"mv",L.mv,"s")}</div><div><span>Per rep</span>${stepper(id,0,"rep",L.rep,"s")}</div>`}
    <div><span>Next after</span>${stepper(id,0,"gap",L.gap,"s")}</div><div><span>Series break</span>${stepper(id,0,"brk",L.brk,"s")}</div></div>
-   <button type="button" class="rtauto${L.auto?" on":""}" data-rtauto="${id}" aria-pressed="${L.auto}">Auto next: ${L.auto?"On":"Off"}</button></details>
+   <button type="button" class="rtauto${L.auto?" on":""}" data-rtauto="${id}" aria-pressed="${L.auto}">Auto next: ${L.auto?"On":"Off"}</button>
+   <button type="button" class="rtauto${L.voice?" on":""}" data-rtvoice="${id}" aria-pressed="${L.voice}">Say the next move: ${L.voice?"On":"Off"}</button></details>
   <div class="rt">${e.steps.map((x,i)=>{if(x[0]==="S")return `<p class="rth">${esc(x[1])}</p>`;n++;const cur=on&&RT.i===i,run=cur&&RT.phase==="move",up=cur&&RT.phase!=="move";
-    const amt=x[2]==="s"?`${L.mv} s`:`${x[1]} reps`;
-    return `<button type="button" class="rts${done.has(i)?" d":""}${!on&&i===nxt?" nx":""}${run?" run":""}${up?" up":""}" data-rt="${id}|${i}" aria-pressed="${done.has(i)}"><span class="n">${n}</span><b>${esc(x[0])}</b><small>${run?`${RT.left} s left`:up?`in ${RT.left} s`:amt}</small><span class="ck" aria-hidden="true">✓</span></button>`}).join("")}</div></div>`};
-function rtBar(){const el=$("rtbar");if(!el)return;const id=todayEx().find(i=>exById[i].routine);if(!id){el.remove();return}
-  const on=RT&&RT.id===id,x=on?exById[id].steps[RT.i]:null,nx=rtNext(id,-1);
-  el.innerHTML=`<div class="rbt"><b>${on?esc(x[0]):nx<0?"All moves done":"Ready: "+esc(exById[id].steps[nx][0])}</b><span>${on?(RT.paused?"Paused":RT.phase==="move"?`${RT.left} s left`:RT.phase==="break"?`Series break · ${RT.left} s`:`Next in ${RT.left} s`):esc(exById[id].n)}</span></div>
+    const pic=bmPic(e,i),amt=e.sec?`${e.sec} s`:x[2]==="s"?`${L.mv} s`:`${x[1]} reps`;
+    return `<button type="button" class="rts${pic?" pic":""}${done.has(i)?" d":""}${!on&&i===nxt?" nx":""}${run?" run":""}${up?" up":""}" data-rt="${id}|${i}" aria-pressed="${done.has(i)}"><span class="n">${n}</span>${pic?`<span class="bmt">${pic}</span>`:""}<b>${esc(x[0])}</b><small>${run?`${RT.left} s left`:up?`in ${RT.left} s`:amt}</small><span class="ck" aria-hidden="true">✓</span></button>${cur&&pic?`<div class="rtnow"><span class="bmt">${bmPic(e,i,true)}</span><p>${bmHow(e,i)}</p></div>`:""}`}).join("")}</div></div>`};
+function rtBar(){const el=$("rtbar");if(!el)return;const ids=todayEx().filter(i=>exById[i].routine),id=RT&&ids.includes(RT.id)?RT.id:ids.find(i=>rtNext(i,-1)>=0)||ids[0];if(!id){el.remove();return}
+  const on=RT&&RT.id===id,e=exById[id],i=on?RT.i:rtNext(id,-1),aft=on?rtNext(id,i):-1;
+  const st=on?(RT.paused?"Paused":RT.phase==="move"?`${RT.left} s left`:RT.phase==="break"?`Series break · ${RT.left} s`:`Starts in ${RT.left} s`):esc(e.n);
+  /* same move as last second: only the countdown changes, so the drawing keeps moving */
+  const key=[id,i,on,on&&RT.phase,on&&RT.paused].join();if(el.dataset.key===key&&el.firstChild){el.querySelector(".rst").textContent=on?st:e.n;return}el.dataset.key=key;
+  el.innerHTML=`${i>=0&&bm(e,i)?`<span class="bmt">${bmPic(e,i,on)}</span>`:""}<div class="rbt"><b>${i<0?"All moves done":(on?"":"Ready: ")+esc(e.steps[i][0])}</b><span class="rst">${st}</span>${aft>=0?`<span class="rnx">Next: ${esc(e.steps[aft][0])}</span>`:""}</div>
   <button type="button" class="rbb" data-rtgo="${id}" aria-label="${on&&!RT.paused?"Pause":"Start"}">${on?(RT.paused?"▶":"❚❚"):"▶"}</button><button type="button" class="rbb" data-rtskip="${id}" aria-label="Skip"${on?"":" disabled"}>›</button>`}
 function rtRender(id,scroll){rtBar();const box=document.querySelector(`.exr [data-rtgo="${id}"]`)?.closest(".exr");if(!box)return;const y=$("today").scrollTop;
   const open=box.querySelector(".rtset")?.open;box.outerHTML=rtBlock(id).replace(/<div class="nm">[\s\S]*?<\/div>/,"");$("today").scrollTop=y;
   if(open){const d=document.querySelector(`.exr [data-rtgo="${id}"]`)?.closest(".exr")?.querySelector(".rtset");if(d)d.open=true}
   if(scroll&&RT){const r=document.querySelector(`[data-rt="${id}|${RT.i}"]`);if(r)r.scrollIntoView({block:"center",behavior:"smooth"})}}
 function rtMark(id,i,on){const L=getLog(id)[0];L.st=L.st.filter(k=>k!==i);if(on){L.st.push(i);L.t=Date.now()}L.d=L.st.length>0;save()}
-function rtStop(){if(RT){clearInterval(RT.iv);const id=RT.id;RT=null;wake(false);rtRender(id)}}
+function rtStop(){if(RT){hush();rtCalled=-1;clearInterval(RT.iv);const id=RT.id;RT=null;wake(false);rtRender(id)}}
 function rtGo(id,i){if(RT)clearInterval(RT.iv);if(i<0){RT=null;wake(false);rtRender(id);return}
-  RT={id,i,phase:"move",left:rtDur(id,i),paused:false,iv:setInterval(rtTick,1000)};wake(true);tone(880,150);rtRender(id,true)}
-function rtAfter(id,i){const L=rtS(id),j=rtNext(id,i);if(!L.auto||j<0){clearInterval(RT.iv);RT=null;if(j<0){wake(false);buzz([200,100,200,100,400])}rtRender(id);return}
-  const br=rtBrk(id,i,j),w=br?L.brk:L.gap;if(w<=0){rtGo(id,j);return}RT.i=j;RT.phase=br?"break":"gap";RT.left=w;rtRender(id,true)}
+  RT={id,i,phase:"move",left:rtDur(id,i),paused:false,iv:setInterval(rtTick,1000)};wake(true);tone(880,150);if(rtCalled!==i)say(id,bmSay(exById[id],i));rtCalled=-1;rtRender(id,true)}
+function rtAfter(id,i){const L=rtS(id),j=rtNext(id,i);if(!L.auto||j<0){clearInterval(RT.iv);RT=null;if(j<0){wake(false);buzz([200,100,200,100,400]);say(id,"All moves done. Nice work.")}rtRender(id);return}
+  const br=rtBrk(id,i,j),w=br?L.brk:L.gap;if(w<=0){rtGo(id,j);return}RT.i=j;RT.phase=br?"break":"gap";RT.left=w;if(rtCalled!==j){rtCalled=j;say(id,(br?"Get ready for ":"Next, ")+bmSay(exById[id],j))}rtRender(id,true)}
 function rtTick(){if(!RT||RT.paused)return;RT.left--;const id=RT.id;
-  if(RT.left>0){if(RT.phase==="move"&&RT.left<=3)tone(660,80);rtBar();const r=document.querySelector(`[data-rt="${id}|${RT.i}"] small`),c=document.querySelector(`.exr [data-rtgo="${id}"]`)?.closest(".exr")?.querySelector(".rtc");
+  if(RT.left>0){if(RT.phase==="move"&&RT.left===Math.min(6,rtDur(id,RT.i)-1))rtCall(id,RT.i);if(RT.phase==="move"&&RT.left<=3)tone(660,80);rtBar();const r=document.querySelector(`[data-rt="${id}|${RT.i}"] small`),c=document.querySelector(`.exr [data-rtgo="${id}"]`)?.closest(".exr")?.querySelector(".rtc");
     if(r)r.textContent=RT.phase==="move"?`${RT.left} s left`:`in ${RT.left} s`;if(c&&RT.phase!=="move")c.textContent=RT.phase==="break"?`Series break · next series in ${RT.left} s`:`Next move in ${RT.left} s`;return}
   if(RT.phase==="move"){buzz([120,60,120]);tone(990,250);rtMark(id,RT.i,true);rtAfter(id,RT.i)}else rtGo(id,RT.i)}
 function rtTap(id,i){const L=getLog(id)[0],x=exById[id].steps[i];
@@ -1036,7 +1174,7 @@ function initHistUI(){$("sheetBody").addEventListener("click",e=>{
 })}
 const histBtn=()=>`<button type="button" class="rm histb" id="openHist">Past workouts${HIST.length?` (${HIST.length})`:""}</button>`;
 const dateLine=()=>`<p class="soft" style="margin:0">${new Date().toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}</p>`;
-const mins=ids=>Math.round(ids.reduce((a,id)=>{const e=exById[id],p=myMins(id);if(p!=null)return a+p;if(e.routine)return a+e.mins;if(e.custom){const t=e.fields.find(f=>/^min/i.test(f.u)||/time|duration/i.test(f.k));return a+(t?+t.v||0:10)}return a+e.sets*(e.side?2.5:1.8)},0));
+const mins=ids=>Math.round(ids.reduce((a,id)=>{const e=exById[id],p=e.sec?null:myMins(id);if(p!=null)return a+p;if(e.routine)return a+e.mins;if(e.custom){const t=e.fields.find(f=>/^min/i.test(f.u)||/time|duration/i.test(f.k));return a+(t?+t.v||0:10)}return a+e.sets*(e.side?2.5:1.8)},0));
 const curDay=()=>day?dayById[day]:null;
 let adding=false,undo=null;
 function pickDay(id){const old=curDay(),oldK=old?old.ex.map(i=>"ex:"+i):[];
@@ -1049,7 +1187,7 @@ const addPanel=()=>{const ids=todayEx(),rest=EX.filter(e=>!ids.includes(e.id));
   ${rest.length?rest.map(e=>`<div class="pl"><button type="button" class="open" data-info="ex:${e.id}">${thumb(e.id)}</button><div><b>${esc(e.n)}</b><span>${rx(e)}</span></div><button type="button" class="x addx" data-addex="${e.id}" aria-label="Add ${esc(e.n)}">+</button></div>`).join(""):`<p class="soft" style="padding:12px 14px;margin:0">Every saved exercise is already in today's list.</p>`}</div>`};
 const undoBar=()=>undo?`<p class="undo" id="undoBar">Removed ${esc(exById[undo.id].n)}. <button type="button" id="undo">Undo</button></p>`:"";
 function renderToday(){
-  if(RT&&st2.mode!=="active"){clearInterval(RT.iv);RT=null;wake(false)}
+  if(RT&&st2.mode!=="active"){clearInterval(RT.iv);RT=null;hush();wake(false)}
   clearInterval(tick);if(runIO){runIO.disconnect();runIO=null}
   const B=$("todayBody");
   if(st2.mode==="done"&&st2.sum){const m=st2.sum;
@@ -1112,9 +1250,10 @@ $("today").addEventListener("click",e=>{
   if(e.target.id==="openHist"){openHist();return}
   if(e.target.closest("[data-gear]")){homeSheet();return}
   const rg=e.target.closest("[data-rtgo]");if(rg){const id=rg.dataset.rtgo;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(_){}
-    if(RT&&RT.id===id){RT.paused=!RT.paused;RT.paused?wake(false):wake(true);rtRender(id)}else rtGo(id,rtNext(id,-1));return}
+    if(RT&&RT.id===id){RT.paused=!RT.paused;RT.paused?(wake(false),hush()):wake(true);rtRender(id)}else rtGo(id,rtNext(id,-1));return}
   const rk=e.target.closest("[data-rtskip]");if(rk){if(!RT)return;const id=RT.id;RT.paused=false;wake(true);if(RT.phase==="move"){rtMark(id,RT.i,true);rtAfter(id,RT.i)}else rtGo(id,RT.i);return}
   const ra=e.target.closest("[data-rtauto]");if(ra){const L=rtS(ra.dataset.rtauto);L.auto=!L.auto;save();rtRender(ra.dataset.rtauto);return}
+  const rv=e.target.closest("[data-rtvoice]");if(rv){const L=rtS(rv.dataset.rtvoice);L.voice=!L.voice;if(!L.voice)hush();save();rtRender(rv.dataset.rtvoice);return}
   const rt=e.target.closest("[data-rt]");if(rt){const [id,i]=rt.dataset.rt.split("|");rtTap(id,+i);return}
   const pg=e.target.closest("[data-prog]");if(pg){const [id,f,v]=pg.dataset.prog.split("|");getLog(id).forEach(s=>{if(!s.d)s[f]=+v});save();show({id,si:0,f});pg.textContent="✓ Updated";pg.disabled=true;return}
   const ce=e.target.closest("[data-cedit]");if(ce){cuEdit(ce.dataset.cedit);return}
