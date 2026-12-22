@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Fit AI</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f8a4f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Fit AI</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0c0c" media="(prefers-color-scheme: dark)"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -13,13 +13,13 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
-.app{position:relative;height:100%;max-width:480px;margin:0 auto;display:grid;grid-template-rows:minmax(0,1fr) auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.app{position:relative;height:100%;max-width:480px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .view{overflow-y:auto;height:100%}
 .view[hidden]{display:none}
 nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{min-height:60px;border:0;background:none;color:var(--soft);font:600 14px Inter,sans-serif;cursor:pointer;position:relative}
 nav button.on{color:var(--ink)}
-nav button.on::after{content:"";position:absolute;left:30%;right:30%;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--go)}
+nav button.on{font-weight:800}
 nav .ct{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--go);color:#fff;font-size:12px;line-height:20px}
 /* feed */
 #feed{scroll-snap-type:y mandatory;background:#000}
@@ -99,9 +99,9 @@ h1{font-size:30px;letter-spacing:-.02em;margin:0 0 2px;line-height:1.1}
 .toast{text-align:center;color:var(--go);font-weight:600;min-height:1.4em;margin:10px 0 0}
 .tip{font-size:13px;color:var(--soft);margin:12px 0 0}
 button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-.seg{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);z-index:3}
+.seg{position:absolute;top:calc(var(--hh) + 10px);left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);z-index:3}
 .seg[hidden],.seg[hidden]+.ff{display:none}
-.ff{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none;z-index:3}
+.ff{position:absolute;top:calc(var(--hh) + 62px);left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none;z-index:3}
 .ff::-webkit-scrollbar{display:none}
 .ff button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.4);backdrop-filter:blur(8px);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
 .ff button.on{background:#fff;color:#101211;border-color:#fff}
@@ -127,7 +127,7 @@ button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offs
 .warn{font-size:13px;background:var(--fill);border-radius:10px;padding:8px 10px;margin:10px 0 0}
 .dayadd{margin-top:12px;min-height:52px}
 .big.in{background:var(--fill);color:var(--go)}
-.live{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--go);color:#fff;border-radius:16px;padding:12px 14px;margin:-4px 0 4px}
+.live{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;background:light-dark(#101211,#23282a);color:#fff;border-radius:16px;padding:12px 14px;margin:-4px 0 4px}
 .live b{display:block;font-size:15px}.live span{font:800 28px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
 .live .rm{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
 .sumg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
@@ -318,6 +318,12 @@ button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offs
 .libcred{font-size:12px;color:var(--soft);margin-top:14px}
 .sv .libanim.lw{margin:0;height:100%;aspect-ratio:auto;border-radius:0}
 .sv .libanim.lw img{object-fit:cover}
+/* top banner: Fit AI + a rotating lifting quote */
+:root{--hh:58px}
+.top{height:var(--hh);display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.top .logo{font:900 22px/1 Inter,sans-serif;letter-spacing:-.03em;white-space:nowrap}.top .logo i{font-style:normal;color:var(--go)}
+.top .qt{flex:1;margin:0;font-size:12px;line-height:1.3;color:var(--soft);text-align:right;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .5s}
+.top .qt b{color:var(--ink);font-weight:600}.top .qt.fade{opacity:0}
 /* imports */
 .igbox{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;background:#000;padding-top:calc(64px + env(safe-area-inset-top,0px))}
 .igbox iframe{width:100%;max-width:420px;height:calc(100% - 250px);border:0;background:#fff;border-radius:12px}
@@ -348,6 +354,7 @@ textarea.q{resize:vertical;font:16px Inter,sans-serif}
 </style>
 
 <div class="app">
+  <header class="top"><div class="logo">Fit <i>AI</i></div><p class="qt" id="qt" aria-live="off"></p></header>
   <div class="seg" id="seg" role="tablist" aria-label="Feed type"><button type="button" class="on" data-f="ex" role="tab">Exercises</button><button type="button" data-f="set" role="tab">Sets</button></div>
   <div class="ff" id="ff" role="group" aria-label="Filter the feed"></div>
   <main class="view" id="feed" aria-label="Workout feed"></main>
@@ -1293,6 +1300,11 @@ function initBody(){
       if(bwNew.v>0){BODY.w=BODY.w.filter(x=>dayStart(x.t)!==dayStart(t));BODY.w.push({t,v:bwNew.v})}BODY.goal=bwNew.goal;saveBody();closeSheet();renderStats();return}
     const r=e.target.closest("[data-bwrm]");if(r){BODY.w.splice(+r.dataset.bwrm,1);saveBody();bwList();renderStats()}})}
 
+/* rotating quotes from bodybuilders and powerlifters */
+{const Q=[["Yeah buddy! Light weight, baby!","Ronnie Coleman"],["Everybody wants to be a bodybuilder, but don't nobody wanna lift no heavy-ass weights.","Ronnie Coleman"],["Ain't nothin' but a peanut!","Ronnie Coleman"],["Ain't nothin' to it but to do it.","Ronnie Coleman"],["The last three or four reps is what makes the muscle grow.","Arnold Schwarzenegger"],["The mind is the limit.","Arnold Schwarzenegger"],["Everybody pities the weak. Jealousy you have to earn.","Arnold Schwarzenegger"],["Exercise to stimulate, not to annihilate.","Lee Haney"],["It's still your set!","CT Fletcher"],["Whatever it takes!","Rich Piana"]];
+ let qi=Math.floor(Math.random()*Q.length);const el=$("qt");
+ const showQ=()=>{el.innerHTML=`“${esc(Q[qi][0])}” <b>${esc(Q[qi][1])}</b>`};showQ();
+ setInterval(()=>{if(document.hidden)return;el.classList.add("fade");setTimeout(()=>{qi=(qi+1)%Q.length;showQ();el.classList.remove("fade")},500)},9000)}
 /* tabs */
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.v==="feed"&&!$("feed").hidden){renderFeed();return}
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));

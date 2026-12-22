@@ -20,7 +20,7 @@ android {
             '[{ \\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"], \\"target\\": {\\"namespace\\": \\"web\\", \\"site\\": \\"' + appUrl + '\\"}}]'
         resValue "string", "shareTarget",
             '{\\"action\\": \\"' + appUrl + '\\", \\"method\\": \\"GET\\", \\"params\\": {\\"title\\": \\"title\\", \\"text\\": \\"text\\", \\"url\\": \\"url\\"}}'
-        resValue "color", "colorPrimary", "#0F8A4F"
+        resValue "color", "colorPrimary", "#FFFFFF"
         resValue "color", "navigationColor", "#FFFFFF"
         resValue "color", "backgroundColor", "#FFFFFF"
     }
