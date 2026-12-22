@@ -304,6 +304,20 @@ button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offs
 .nrec{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#e0a400 16%,var(--fill));font-size:14px}.nrec b{display:block;font-size:15px;margin-bottom:4px}
 .stempty{margin-top:30px;text-align:center;color:var(--soft)}
 .sess{padding:7px 0;border-top:1px solid var(--line);font-size:14px}.sess b{display:block;font-size:13px;color:var(--soft);font-weight:600}
+/* exercise library (free-exercise-db, public domain) */
+.libimg{width:78px;height:78px;border-radius:12px;object-fit:cover;background:#fff;display:block}
+.libanim{position:relative;border-radius:16px;overflow:hidden;background:#fff;aspect-ratio:3/2;margin:10px 0}
+.libanim img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.libanim img+img{animation:libflip 2.4s steps(1,end) infinite}
+@keyframes libflip{0%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.libanim img+img{animation:none;opacity:0}}
+.still.libbig{object-fit:contain;background:#fff}
+.libmeta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.libmeta span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--fill)}
+.libsteps{margin:0;padding-left:20px;font-size:15px}.libsteps li{margin-bottom:6px}
+.libmore{display:block;width:100%;min-height:48px;margin:12px 0;border-radius:14px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.libcred{font-size:12px;color:var(--soft);margin-top:14px}
+.sv .libanim.lw{margin:0;height:100%;aspect-ratio:auto;border-radius:0}
+.sv .libanim.lw img{object-fit:cover}
 /* imports */
 .igbox{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;background:#000;padding-top:calc(64px + env(safe-area-inset-top,0px))}
 .igbox iframe{width:100%;max-width:420px;height:calc(100% - 250px);border:0;background:#fff;border-radius:12px}
@@ -341,7 +355,7 @@ textarea.q{resize:vertical;font:16px Inter,sans-serif}
     <input class="q" id="q" type="search" placeholder="Search: speed, hips, groin, hamstrings…" autocomplete="off" aria-label="Search workouts">
     <button type="button" class="cubtn" id="openAdd">+ Add from Instagram <span>paste a reel link</span></button>
     <button type="button" class="cubtn" id="newCu">+ Custom activity <span>treadmill, bike, a run…</span></button>
-    <div class="stabs" id="stabs" role="tablist" aria-label="Search in"><button type="button" class="on" data-s="ex" role="tab" aria-selected="true">Exercises</button><button type="button" data-s="set" role="tab" aria-selected="false">Sets</button></div>
+    <div class="stabs" id="stabs" role="tablist" aria-label="Search in"><button type="button" class="on" data-s="ex" role="tab" aria-selected="true">Exercises</button><button type="button" data-s="set" role="tab" aria-selected="false">Sets</button><button type="button" data-s="lib" role="tab" aria-selected="false">Library</button></div>
     <div class="chips" id="chips"></div>
     <p class="res" id="res" aria-live="polite"></p>
     <div id="results"></div>
@@ -591,6 +605,55 @@ const saveCus=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CUS))}catch(e){}
 const isCu=id=>String(id).startsWith("cu-");
 const cuEx=c=>c.sr?{id:c.id,n:c.n,cu:true,custom:false,fields:c.fields,sr:c.sr,sets:c.sr.sets,reps:c.sr.reps,u:c.sr.u,side:0,load:c.sr.load,cue:"Your own activity.",tags:[],hidden:[],eq:[],rates:[0,0,0,0,0,0]}:{id:c.id,n:c.n,custom:true,fields:c.fields,sets:1,reps:0,u:"reps",side:0,load:0,cue:"Your own activity.",tags:[],hidden:[],eq:[],rates:[0,0,0,0,0,0]};
 CUS.forEach(c=>exById[c.id]=cuEx(c));
+/* exercise library: 897 free exercises (free-exercise-db, public domain) in lib/lib.json, photos in lib/img/.
+   A library exercise becomes a card (id "lib-<id>") only once it's added to Today; those cards are kept in "workout-lib-v1". */
+const LKEY="workout-lib-v1";let LIBU={};try{LIBU=JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){}
+const saveLibU=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LIBU))}catch(e){}};
+const isLib=id=>String(id).startsWith("lib-");
+let LIB=null,LIBI={},libN=40,libLoading=null;
+const LEQ={"barbell":"bb","e-z curl bar":"bb","dumbbell":"db","kettlebells":"kb","cable":"cable","machine":"machine","bands":"band","medicine ball":"ball","exercise ball":"ball","foam roll":"roller"};
+const cap=s=>String(s||"").replace(/^./,c=>c.toUpperCase());
+const libImg=(x,k=0)=>`lib/img/${x.i}-${k}.jpg`;
+function libCard(x){const st=x.c==="stretching",hold=st||(x.f==="static"&&x.c!=="strength"),
+  side=/one[- ]arm|one[- ]leg|single[- ]arm|single[- ]leg|one[- ]handed/i.test(x.n)?1:0,p=x.p,pm=p.join(" ");
+  const r=[st?4:2,/strength|powerlifting|olympic|strongman/.test(x.c)?4:st?1:2,/abdominals|lower back/.test(pm)?4:1,1,x.c==="plyometrics"?3:x.c==="cardio"?2:1,x.c==="plyometrics"||x.c==="olympic weightlifting"?4:1];
+  return {id:"lib-"+x.i,lib:x.i,img:x.k?libImg(x):"",img2:x.k>1?libImg(x,1):"",n:x.n,sets:st?2:3,reps:hold?30:10,u:hold?"sec":"reps",side,load:0,rates:r,
+    primary:p.map(cap).join(", ")||"—",secondary:x.s.map(cap).join(", ")||"—",good:`${cap(x.c)} exercise from the free exercise library.`,cue:x.x[0]||"",
+    tags:[cap(x.c),...p.map(cap)],hidden:[x.e,x.l,...x.s],eq:LEQ[x.e]?[LEQ[x.e]]:[],steps0:x.x}}
+Object.values(LIBU).forEach(c=>exById[c.id]=c);
+const libVid=id=>{const e=exById[id];return !e||!e.img?cuTile(id,true):`<div class="libanim lw"><img src="${e.img}" alt="">${e.img2?`<img src="${e.img2}" alt="">`:""}</div>`};
+const libThumb=id=>{const e=exById[id];return e&&e.img?`<img class="libimg" src="${e.img}" alt="" loading="lazy">`:cuTile(id)};
+function libLoad(){if(LIB)return Promise.resolve(LIB);if(!libLoading)libLoading=fetch("lib/lib.json").then(r=>r.json()).then(d=>{LIB=d;LIBI=Object.fromEntries(d.map(x=>[x.i,x]));return d});return libLoading}
+const libReg=i=>{const k="lib-"+i;if(!exById[k]&&LIBI[i]){const c=libCard(LIBI[i]);LIBU[k]=c;exById[k]=c;saveLibU()}return k};
+function libSearch(){const q=norm($("q").value);
+  if(!LIB){$("res").textContent="Loading the exercise library…";$("results").innerHTML="";libLoad().then(()=>{if(stab==="lib")libSearch()}).catch(()=>{$("res").textContent="Couldn't load the library. Check your connection and try again."});return}
+  const toks=q.split(" ").filter(Boolean);
+  let rows=LIB.map(x=>{if(!toks.length)return [x,1];const nm=norm(x.n),hay=norm([x.n,x.e,x.c,x.l,...x.p,...x.s,...x.p.map(m=>m==="quadriceps"?"quads legs":m==="adductors"?"inner thigh groin hips":m==="abductors"?"outer hip hips":m==="abdominals"?"abs core":m==="glutes"?"hips butt":m==="hamstrings"?"legs":"")].join(" "));
+    let sc=0,miss=0;for(const t of toks){if(!hay.includes(t)){miss++;continue}sc+=nm.includes(t)?3:1}return [x,sc,miss]});
+  const all=rows.filter(r=>r[1]>0&&!r[2]),close=!all.length&&toks.length>1;rows=close?rows.filter(r=>r[1]>0):all;
+  rows.sort((a,b)=>(a[2]||0)-(b[2]||0)||b[1]-a[1]||a[0].n.localeCompare(b[0].n));
+  $("res").textContent=close&&rows.length?`No exact match for “${$("q").value}”. Closest ones:`:toks.length?`${rows.length} librar${rows.length===1?"y exercise":"y exercises"} for “${$("q").value}”`:`${LIB.length} exercises with photos and steps. Search by name, muscle or equipment.`;
+  $("results").innerHTML=rows.slice(0,libN).map(([x])=>{const k="ex:lib-"+x.i;return `<div class="item"><button type="button" class="open" data-libinfo="${esc(x.i)}" aria-label="Details for ${esc(x.n)}">${x.k?`<img class="libimg" src="${libImg(x)}" alt="" loading="lazy">`:`<div class="cut"><span>${esc(x.n.slice(0,2).toUpperCase())}</span></div>`}</button>
+    <button type="button" class="open" data-libinfo="${esc(x.i)}"><b>${esc(x.n)}</b><span class="s">${esc([x.p.map(cap).join(", "),cap(x.e||"no equipment"),cap(x.l)].filter(Boolean).join(" · "))}</span></button>
+    <button type="button" class="plus" data-add="${k}" data-libreg="${esc(x.i)}" aria-label="Add ${esc(x.n)} to today"></button></div>`}).join("")+
+    (rows.length>libN?`<button type="button" class="libmore" id="libMore">Show more (${rows.length-libN} left)</button>`:"")+`<p class="libcred">Exercises and photos from free-exercise-db (public domain).</p>`;
+  refresh()}
+function libSheet(i){const x=LIBI[i];if(!x)return;const k="ex:lib-"+i,e=exById["lib-"+i]||libCard(x);
+  $("sheetBody").innerHTML=`<button class="close" type="button" id="x" aria-label="Close">✕</button><h3>${esc(x.n)}</h3><p class="soft">From the free exercise library</p>
+  ${x.k?`<div class="libanim">${[...Array(x.k).keys()].map(j=>`<img src="${libImg(x,j)}" alt="${j?"End":"Start"} position">`).join("")}</div>`:""}
+  <div class="libmeta">${[cap(x.c),cap(x.e||"no equipment"),cap(x.l),x.f&&cap(x.f)].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+  <p><b>Main muscles:</b> ${esc(x.p.map(cap).join(", ")||"—")}${x.s.length?`<br><b>Helpers:</b> ${esc(x.s.map(cap).join(", "))}`:""}</p>
+  <p><b>Starts at:</b> ${e.sets} × ${e.reps}${e.u==="sec"?" s":""}${e.side?" each side":""}. You can change sets, reps and weight in Today.</p>
+  <h4>How to do it</h4><ol class="libsteps">${x.x.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+  <button type="button" class="big" data-add="${k}" data-libreg="${esc(i)}">Add to today</button>`;
+  $("sheet").hidden=false;$("sheetBody").scrollTop=0;const b=$("sheetBody").querySelector("[data-add]");if(b)addLabel(b)}
+/* runs before the app's own click handlers: make the card exist before it's added, and open library details */
+document.addEventListener("click",e=>{
+  const r=e.target.closest("[data-libreg]");if(r)libReg(r.dataset.libreg);
+  const li=e.target.closest("[data-libinfo]");if(li){e.stopPropagation();libSheet(li.dataset.libinfo);return}
+  const inf=e.target.closest('[data-info^="ex:lib-"]');if(inf){e.stopPropagation();const i=inf.dataset.info.slice(7);libLoad().then(()=>libSheet(i));return}
+  if(e.target.id==="libMore"){e.stopPropagation();libN+=40;libSearch()}},true);
+
 const fmtV=v=>{v=+v||0;return Number.isInteger(v)?String(v):v.toFixed(1)};
 const cuSum=e=>e.fields.length?e.fields.map(f=>`${f.k} ${fmtV(f.v)}${f.u?(f.u==="%"?"":" ")+f.u:""}`).join(" · "):"No fields yet";
 const PRESET=[["Weight","lb",0],["Reps","reps",10],["Sets","sets",3],["Incline","%",12],["Speed","mph",3],["Time","min",30],["Heart rate","bpm",140],["Distance","mi",1],["Calories","kcal",200],["Resistance","level",5]];
@@ -608,8 +671,8 @@ const meter=v=>`<div class="m">${[1,2,3,4,5].map(i=>`<i class="${i<=v?"f":""}"><
 const rx=e=>e.routine?`${e.steps.filter(x=>x[0]!=="S").length} moves in order · about ${e.mins} min`:e.custom?cuSum(e):`${e.sets} × ${e.reps}${e.u==="sec"?" s":""}${e.side?" each side":""}`;
 const has=k=>k.startsWith("set:")?setById[k.slice(4)].ex.every(i=>list.includes("ex:"+i)):list.includes(k);
 
-const vid=(id,extra="")=>exById[id]&&exById[id].ig?`<div class="igbox"><iframe src="${igEmbed(exById[id].ig)}" loading="lazy" scrolling="no" title="Instagram reel"></iframe></div>`:isCu(id)?cuTile(id,true):(exById[id]||{}).still?`<img class="still" src="ex/${id}.jpg" alt="">`:`<video src="ex/${id}.mp4" poster="ex/${id}.jpg" muted playsinline loop ${extra}></video>`;
-const thumb=id=>exById[id]&&exById[id].ig?igThumb(exById[id].ig):isCu(id)?cuTile(id):`<img src="ex/${id}.jpg" alt="" loading="lazy">`;
+const vid=(id,extra="")=>exById[id]&&exById[id].ig?`<div class="igbox"><iframe src="${igEmbed(exById[id].ig)}" loading="lazy" scrolling="no" title="Instagram reel"></iframe></div>`:isLib(id)?libVid(id):isCu(id)?cuTile(id,true):(exById[id]||{}).still?`<img class="still" src="ex/${id}.jpg" alt="">`:`<video src="ex/${id}.mp4" poster="ex/${id}.jpg" muted playsinline loop ${extra}></video>`;
+const thumb=id=>exById[id]&&exById[id].ig?igThumb(exById[id].ig):isLib(id)?libThumb(id):isCu(id)?cuTile(id):`<img src="ex/${id}.jpg" alt="" loading="lazy">`;
 const good=g=>{const i=g.indexOf(". ");return `<b>Good for: ${esc(i<0?g:g.slice(0,i))}.</b> ${esc(i<0?"":g.slice(i+2))}`};
 
 const play=v=>{if(!v)return;const p=v.play();if(p)p.catch(()=>{})};
@@ -760,7 +823,7 @@ const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").tri
 let stab="ex";
 $("stabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;stab=b.dataset.s;
   document.querySelectorAll("#stabs button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});search()});
-function search(){
+function search(){$("chips").hidden=stab==="lib";if(stab==="lib"){libSearch();return}
   const q=norm($("q").value);
   const ri=R.findIndex(n=>q&&(norm(n).startsWith(q)||q.startsWith(norm(n))||(q.startsWith("explo")&&n==="Power")));
   const all=[...SETS.map(s=>({k:"set:"+s.id,v:s.id,t:s.n,rates:s.rates,sub:`Set · ${s.ex.length} exercises`,hay:[s.n,...s.tags,...s.ex.flatMap(i=>[exById[i].n,...exById[i].tags,...exById[i].hidden,...exById[i].eq.map(q=>EQL[q])]),s.ex.every(i=>homeOK(exById[i]))?"at home":"gym"]})),
@@ -1077,7 +1140,7 @@ function type(el,sp){const inp=document.createElement("input");inp.type="number"
 
 /* stats: everything below is worked out from the saved workout history (HIST), nothing else is stored */
 let stRange=30;
-const MG=[["Glutes",/glute/i],["Hamstrings",/hamstring/i],["Quads",/quad|thigh front|vmo/i],["Inner thighs",/inner thigh|adductor|groin/i],["Hip flexors",/hip flexor|psoas/i],["Outer hips",/glute med|outer hip|abductor|hip rotator|external rot|internal rot/i],["Calves & feet",/calf|calves|ankle|foot|feet|achilles|soleus/i],["Core",/core|abs\b|abdominal|oblique/i],["Lower back",/lower back|spine|erector|back ext/i],["Upper body",/shoulder|chest|lat\b|lats|upper back|arm|tricep|bicep|grip|trap/i]];
+const MG=[["Glutes",/glute/i],["Hamstrings",/hamstring/i],["Quads",/quad|thigh front|vmo/i],["Inner thighs",/inner thigh|adductor|groin/i],["Hip flexors",/hip flexor|psoas/i],["Outer hips",/glute med|outer hip|abductor|hip rotator|external rot|internal rot/i],["Calves & feet",/calf|calves|ankle|foot|feet|achilles|soleus/i],["Core",/core|abs\b|abdominal|oblique/i],["Lower back",/lower back|spine|erector|back ext/i],["Upper body",/shoulder|chest|lat\b|lats|upper back|middle back|arm|tricep|bicep|grip|trap|forearm|neck/i]];
 const exMus=id=>{const e=exById[id];if(!e)return [];const p=e.primary||"",s=e.secondary||"";
   return MG.map(([g,re])=>re.test(p)?[g,1]:re.test(s)?[g,.5]:null).filter(Boolean)};
 const doneSets=x=>x.sets?x.sets.length:x.vals?1:x.steps!=null?Math.max(1,Math.round(x.steps/8)):0;
