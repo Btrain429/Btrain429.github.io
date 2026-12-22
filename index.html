@@ -1567,12 +1567,20 @@ document.addEventListener("click",e=>{
 });
 $("pasteF").addEventListener("submit",e=>{e.preventDefault();const v=$("link").value;if(!v.trim())return;$("link").value="";receive(v)});
 $("pasteBtn").addEventListener("click",async()=>{try{const t=await navigator.clipboard.readText();if(t){$("link").value=t;receive(t);$("link").value=""}}catch(err){$("link").focus();addMsg("Long-press the box and tap Paste.")}});
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)try{sessionStorage.setItem("fitai-tab",b.dataset.v)}catch(_){}});
+document.addEventListener("click",e=>{if(e.target.closest("#openAdd"))try{sessionStorage.setItem("fitai-tab","add")}catch(_){}},true);
 /* opened from Android's share sheet: ./?title=…&text=…&url=… */
 {const p=new URLSearchParams(location.search);const raw=["url","text","title"].map(k=>p.get(k)||"").join(" ").trim();
- if(raw){history.replaceState(null,"",location.pathname);receive(raw)}}
+ if(raw){history.replaceState(null,"",location.pathname);receive(raw)}
+ else{let t=null;try{t=sessionStorage.getItem("fitai-tab")}catch(_){}if(t&&t!=="feed"&&$(t))goTab(t)}}
 if("serviceWorker" in navigator&&location.protocol==="https:"){
-  const had=!!navigator.serviceWorker.controller;let reloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  /* a new version took over: reload only while the app is in the background and no workout is running,
+     so an update never yanks the screen away (Nathan got thrown back to Feed by quick back-to-back updates) */
+  const had=!!navigator.serviceWorker.controller;let pending=false,reloaded=false;
+  const busy=()=>{try{const x=JSON.parse(localStorage.getItem(KEY+"-state"));return !!x&&x.mode==="active"}catch(e){return false}};
+  const tryReload=()=>{if(pending&&!reloaded&&document.visibilityState==="hidden"&&!busy()){reloaded=true;location.reload()}};
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had){pending=true;tryReload()}});
+  document.addEventListener("visibilitychange",tryReload);
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
     const check=()=>reg.update().catch(()=>{});check();
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()});
