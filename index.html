@@ -338,9 +338,14 @@ button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offs
 .rest.on .stp{background:var(--go)}.rest.on .stp small,.rest.on .stp .ch{opacity:1}.rest.on .stp .val.drag{background:rgba(255,255,255,.2)}
 .rest .rsb{display:flex;gap:6px}.rest .rbb{width:44px;color:#0f8a4f;font-size:16px}.rest .rbb.t{width:auto;padding:0 12px;font-size:14px}
 .shb{display:flex;gap:6px}.rm.demo{color:var(--ink);font-weight:600}.sv.demoin{margin-top:10px}
-/* finish screen: every set */
-.rct{margin-top:6px}.rcr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px;padding:3px 0;font-size:15px;font-variant-numeric:tabular-nums}
-.rcr span:first-child{color:var(--soft)}.rcr span:last-child{text-align:right}.rcr.h{font-size:12px;color:var(--soft);font-weight:600;padding-bottom:1px}
+/* finish screen: one screen, made to screenshot. fitRecap() adds .tight, then .two, then zooms */
+.recap{padding:0}.recap h1{font-size:26px}.recap .rtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.recap .rtop span{font-size:13px;color:var(--soft)}
+.rcl{margin:8px 0 0}.rci{display:block;padding:7px 0}
+.rch{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.recap .rch b{font-size:15px;line-height:1.25}.recap .rch small{flex:none;margin:0;font-size:12.5px;font-variant-numeric:tabular-nums}
+.rcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.rcs span{padding:2px 8px;border-radius:7px;background:var(--fill);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumg{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}.sumg div{padding:8px 2px;border-radius:12px}.sumg b{font-size:18px;line-height:1.2}.sumg span{font-size:11.5px}
+.tight h1{font-size:22px}.tight .rci{padding:4px 0}.tight .rcs{margin-top:2px;gap:3px}.tight .rcs span{padding:1px 6px;font-size:12.5px}.recap.tight .rch b{font-size:14px}.tight .sumg div{padding:5px 2px}.tight .sumg b{font-size:16px}
+.two .rcl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.two .rch{display:block}
 /* top banner: Fit AI + a rotating lifting quote */
 :root{--hh:64px}
 .top{height:var(--hh);display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg)}
@@ -1239,9 +1244,14 @@ const recapLine=x=>{if(x.steps!=null)return `${x.steps} of ${x.total} moves${x.s
 /* every set on its own line, with the exercise's totals */
 const isHold=x=>x.u==="sec";
 const exTot=x=>(x.sets||[]).reduce((a,s)=>{const r=+s.r||0;if(isHold(x))a.hold+=r;else{a.reps+=r;a.vol+=r*(+s.l||0)}return a},{reps:0,hold:0,vol:0});
-const recapSets=x=>{if(!x.sets)return `<small>${recapLine(x)}${x.ms>=20000?` · ${Math.round(x.ms/60000)||1} min`:""}</small>`;const t=exTot(x),e=exById[x.id];
-  return `<small>${[`${x.sets.length} set${x.sets.length===1?"":"s"}`,isHold(x)?`${t.hold} s held`:`${t.reps} reps`,t.vol?`${t.vol.toLocaleString()} lb total`:"",e&&e.side?"numbers are per side":"",x.ms>=20000?`${Math.round(x.ms/60000)||1} min`:""].filter(Boolean).join(" · ")}</small>
-  <div class="rct"><div class="rcr h"><span>Set</span><span>${isHold(x)?"Seconds":"Reps"}</span><span>Weight</span></div>${x.sets.map((s,j)=>`<div class="rcr"><span>${j+1}</span><span>${s.r}</span><span>${s.l?s.l+" lb":"bodyweight"}</span></div>`).join("")}</div>`};
+const recapSets=(x,rec)=>{const n=`<b>${esc(x.n)}${rec?" 🏆":""}</b>`;if(!x.sets)return `<div class="rch">${n}<small>${recapLine(x)}</small></div>`;const t=exTot(x),e=exById[x.id];
+  return `<div class="rch">${n}<small>${[isHold(x)?`${t.hold} s`:`${t.reps} reps`,t.vol?`${t.vol.toLocaleString()} lb`:"",e&&e.side?"per side":""].filter(Boolean).join(" · ")}</small></div>
+  <div class="rcs">${x.sets.map(s=>`<span>${s.r}${isHold(x)?" s":s.l?"":" reps"}${s.l?` × ${s.l} lb`:""}</span>`).join("")}</div>`};
+/* shrink the summary in steps until it fits above the tab bar */
+function fitRecap(){const R_=document.querySelector("#today .recap");if(!R_||$("today").hidden)return;const room=$("today").clientHeight-20,fits=()=>R_.getBoundingClientRect().height<=room;
+  R_.style.zoom="";for(const c of ["recap","recap tight","recap tight two"]){R_.className=c;if(fits())return}
+  for(let z=.96;z>=.6;z-=.04){R_.style.zoom=z;if(fits())return}}
+addEventListener("resize",fitRecap);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(st2.mode==="done")fitRecap()});
 const setsLine=x=>{if(x.steps!=null)return `${x.steps} of ${x.total} moves${x.sec?`, ${secT(x.sec)} each`:""}`;const reps=x.sets.map(s=>s.r),u=x.u==="sec"?" s":"",w=Math.max(0,...x.sets.map(s=>s.l||0));
   return `${new Set(reps).size===1?`${x.sets.length} × ${reps[0]}${u}`:`${reps.join(", ")}${u}`}${w?` at ${w} lb`:""}`};
 /* progression: double progression. Hit every set at the target, then add weight (or reps/seconds for bodyweight). */
@@ -1336,12 +1346,13 @@ function renderToday(){
   if(RT&&st2.mode!=="active"){clearInterval(RT.iv);RT=null;hush();wake(false)}
   clearInterval(tick);if(runIO){runIO.disconnect();runIO=null}
   const B=$("todayBody");
-  if(st2.mode==="done"&&st2.sum){const m=st2.sum;
+  if(st2.mode==="done"&&st2.sum){const m=st2.sum;$("today").classList.remove("running");
     const W=HIST[m.hi]||null,T=W?W.ex.map(exTot).reduce((a,t)=>({reps:a.reps+t.reps,hold:a.hold+t.hold,vol:a.vol+t.vol}),{reps:0,hold:0,vol:0}):{reps:m.reps,hold:0,vol:m.vol};
-    B.innerHTML=`<div class="recap"><p class="rk">Workout done ✓</p><h1>${esc(W&&W.name||"Workout")}</h1><p class="soft" style="margin:0">${new Date(W?W.t:Date.now()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})} · ${mmss(m.ms)}</p>
-    ${W?`<div class="rcl">${W.ex.map((x,i)=>`<div class="rci"><span class="rcn">${i+1}</span><div><b>${esc(x.n)}</b>${recapSets(x)}</div></div>`).join("")}</div>`:""}
-    ${W?recBox(m.hi):""}<div class="sumg"><div><b>${mmss(m.ms)}</b><span>time</span></div><div><b>${m.done}/${m.total}</b><span>sets done</span></div><div><b>${!T.reps&&T.hold?mmss(T.hold*1000):T.reps}</b><span>${!T.reps&&T.hold?"held":"reps"}</span></div><div><b>${T.vol.toLocaleString()}</b><span>lb lifted</span></div></div></div>
-    <p class="soft">${m.ex} exercise${m.ex===1?"":"s"} logged. Saved to your history. Your numbers are the starting point for next time.</p><button type="button" class="big" id="newday">Back to Today</button>${histBtn()}`;return}
+    const recs=W?newRecords(m.hi).map(o=>o.n):[];
+    B.innerHTML=`<div class="recap"><div class="rtop"><p class="rk">Workout done ✓</p><span>${new Date(W?W.t:Date.now()).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}</span></div><h1>${esc(W&&W.name||"Workout")}</h1>
+    ${W?`<div class="rcl">${W.ex.map(x=>`<div class="rci">${recapSets(x,recs.includes(x.n))}</div>`).join("")}</div>`:""}
+    <div class="sumg"><div><b>${mmss(m.ms)}</b><span>time</span></div><div><b>${m.done}/${m.total}</b><span>sets done</span></div><div><b>${!T.reps&&T.hold?mmss(T.hold*1000):T.reps}</b><span>${!T.reps&&T.hold?"held":"reps"}</span></div><div><b>${T.vol.toLocaleString()}</b><span>lb lifted</span></div></div></div>
+    ${W?recBox(m.hi):""}<p class="soft" style="margin-top:14px">${m.ex} exercise${m.ex===1?"":"s"} logged. Saved to your history. Your numbers are the starting point for next time.</p><button type="button" class="big" id="newday">Back to Today</button>${histBtn()}`;fitRecap();return}
   if(st2.mode==="active"){
     const ids=todayEx(),n=ids.length;
     B.innerHTML=`<div class="live"><div><b>Workout in progress</b><span id="clock">${mmss(Date.now()-st2.start)}</span></div>${ids.some(i=>exById[i].timed)?`<button type="button" class="rm" id="rtchip" aria-expanded="false" aria-label="Change the time per move">${secT(exById[ids.find(i=>exById[i].timed)].sec)} each</button>`:""}<button type="button" class="rm" id="cancel">Cancel</button>${ids.some(i=>exById[i].routine)?`<div class="rtbar" id="rtbar"></div>`:""}${ids.filter(i=>exById[i].timed).map(i=>`<div class="rttop" id="rttop" hidden>${rtTime(i)}</div>`).join("")}${ids.some(restSets)?`<div class="rest" id="rest"></div>`:""}</div>${undoBar()}`+
