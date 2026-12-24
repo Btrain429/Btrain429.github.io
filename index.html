@@ -23,21 +23,22 @@ nav button.on{font-weight:800}
 nav .ct{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--go);color:#fff;font-size:12px;line-height:20px}
 /* feed */
 #feed{scroll-snap-type:y mandatory;background:#000}
-.post{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;color:#fff;overflow:hidden}
-.post video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-@media(min-aspect-ratio:10/16){.post video{object-fit:contain}}
-.post .shade{position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(transparent,rgba(0,0,0,.85))}
-.post .txt{position:absolute;left:16px;right:16px;bottom:16px}
+/* only the clip shows while scrolling. A tap pauses it and opens solid banners above and below;
+   the clip shrinks to fit between them, so nothing ever sits on top of it */
+.post{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;color:#fff;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;container-type:size;margin:20px 12px}
+.stage>video,.stage>img.still{width:min(100cqw,56.25cqh);aspect-ratio:9/16;object-fit:cover;border-radius:14px;display:block}
+.post .txt{display:none;cursor:auto;background:#101211;padding:12px 16px 14px}
+.post.tapd .txt{display:block}.post .pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.post .pill{flex:none}.post .ex{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.post.tapd .stage{margin:calc(var(--fh) + 8px) 12px 8px}
 .post .by{font-size:13px;opacity:.85}
-.post h2{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:4px 0 6px;font-weight:800}
-.post .ex{font-size:14px;opacity:.9;margin:0 0 10px}
+.post h2{font-size:24px;line-height:1.05;letter-spacing:-.02em;margin:4px 0 6px;font-weight:800}
+.post .ex{font-size:14px;opacity:.9;margin:0 0 8px}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .pill{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
 .acts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .add{min-height:56px;border:0;border-radius:16px;background:var(--go);color:#fff;font:700 17px Inter,sans-serif;cursor:pointer}
 .add.in{background:#fff;color:#101211}
 .info{min-height:56px;padding:0 18px;border-radius:16px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.25);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
-.swipe{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;font-size:13px;opacity:.75}
 /* sheet */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
 .sheet[hidden]{display:none}
@@ -99,9 +100,10 @@ h1{font-size:30px;letter-spacing:-.02em;margin:0 0 2px;line-height:1.1}
 .toast{text-align:center;color:var(--go);font-weight:600;min-height:1.4em;margin:10px 0 0}
 .tip{font-size:13px;color:var(--soft);margin:12px 0 0}
 button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-.seg{position:absolute;top:calc(var(--hh) + 10px);left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);z-index:3}
-.seg[hidden],.seg[hidden]+.ff{display:none}
-.ff{position:absolute;top:calc(var(--hh) + 62px);left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none;z-index:3}
+.fbar{position:absolute;top:var(--hh);left:0;right:0;height:var(--fh);background:#101211;z-index:3}
+.app{--fh:112px}.fbar[hidden]{display:none}
+.seg{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);z-index:3}
+.ff{position:absolute;top:64px;left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none;z-index:3}
 .ff::-webkit-scrollbar{display:none}
 .ff button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.4);backdrop-filter:blur(8px);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
 .ff button.on{background:#fff;color:#101211;border-color:#fff}
@@ -217,7 +219,7 @@ button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offs
 .hh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}.hh span{font-size:13px;color:var(--soft)}
 .hx{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}.hx small{color:var(--soft);text-align:right}
 .hl div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.hl small{color:var(--soft)}
-.post img.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.post img.still{object-position:top}
 .sv img.still,.pl img{object-position:top}
 .sv img.still{width:100%;height:100%;object-fit:cover;display:block}
 .rtc{margin:6px 0 4px;font-size:13px;font-weight:700;color:var(--go)}
@@ -353,9 +355,10 @@ button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offs
 .top .qt{flex:1;margin:0;font-size:11.5px;line-height:1.3;color:var(--soft);text-align:right;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .5s}
 .top .qt b{color:var(--ink);font-weight:600}.top .qt.fade{opacity:0}
 /* imports */
-.igbox{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;background:#000;padding-top:calc(64px + env(safe-area-inset-top,0px))}
-.igbox iframe{width:100%;max-width:420px;height:calc(100% - 250px);border:0;background:#fff;border-radius:12px}
-.sv .igbox{position:static;height:100%;padding:0}.sv .igbox iframe{height:100%;border-radius:0}
+.igbox{width:100%;height:100%;display:flex;justify-content:center;background:#000}
+.post:not(.tapd) .igbox iframe{pointer-events:none}
+.igbox iframe{width:100%;max-width:420px;height:100%;border:0;background:#fff;border-radius:12px}
+.sv .igbox iframe{height:100%;border-radius:0}
 .igt{display:block;width:78px;height:104px;border-radius:12px;overflow:hidden;background:#000;position:relative;flex:none}
 .exrow .igt{width:64px;height:86px}.dl .igt{width:60px;height:80px;border-radius:8px}
 .igt iframe{position:absolute;top:0;left:50%;width:326px;height:700px;border:0;transform-origin:top center;transform:translateX(-50%) scale(.34) translateY(-105px);pointer-events:none}
@@ -383,8 +386,10 @@ textarea.q{resize:vertical;font:16px Inter,sans-serif}
 
 <div class="app">
   <header class="top"><div class="logo">Fit <i>AI</i></div><p class="qt" id="qt" aria-live="off"></p></header>
+  <div class="fbar" id="fbar" hidden>
   <div class="seg" id="seg" role="tablist" aria-label="Feed type"><button type="button" class="on" data-f="ex" role="tab">Exercises</button><button type="button" data-f="set" role="tab">Sets</button></div>
   <div class="ff" id="ff" role="group" aria-label="Filter the feed"></div>
+  </div>
   <main class="view" id="feed" aria-label="Workout feed"></main>
   <section class="view" id="search" hidden><div class="pad">
     <input class="q" id="q" type="search" placeholder="Search: speed, hips, groin, hamstrings…" autocomplete="off" aria-label="Search workouts">
@@ -940,7 +945,15 @@ let mode="ex",io,ff="All";
 /* the feed opens frozen on still pictures; clips only start playing once he scrolls */
 let armed=false,armY=0;
 const visPost=()=>[...document.querySelectorAll(".post")].find(p=>Math.abs(p.getBoundingClientRect().top)<innerHeight/2);
-const disarm=()=>{armed=false;armY=$("feed").scrollTop;document.querySelectorAll("#feed video").forEach(v=>{v.pause();if(v.currentTime>0){v.removeAttribute("autoplay");v.load()}})};
+/* tap a clip: pause it and show the banners. Tap again, or scroll on, and they go away */
+let tapped=null,tapY=0;
+const tapBar=()=>{$("fbar").hidden=$("feed").hidden||!(tapped||$("feed").querySelector(".noff"))};
+function tapOpen(p){if(tapped)tapped.classList.remove("tapd");tapped=p||null;tapY=$("feed").scrollTop;
+  if(p){p.classList.add("tapd");const v=p.querySelector("video");if(v)v.pause()}tapBar()}
+function tapClose(){if(!tapped)return;tapOpen(null);armed=true;const p=visPost();if(p&&!$("feed").hidden)play(p.querySelector("video"))}
+$("feed").addEventListener("click",e=>{if(e.target.closest(".txt"))return;const p=e.target.closest(".post");if(!p)return;if(p===tapped)tapClose();else tapOpen(p)});
+$("feed").addEventListener("scroll",()=>{if(tapped&&Math.abs($("feed").scrollTop-tapY)>24)tapClose()},{passive:true});
+const disarm=()=>{tapOpen(null);armed=false;armY=$("feed").scrollTop;document.querySelectorAll("#feed video").forEach(v=>{v.pause();if(v.currentTime>0){v.removeAttribute("autoplay");v.load()}})};
 $("feed").addEventListener("scroll",()=>{if(armed||Math.abs($("feed").scrollTop-armY)<40)return;armed=true;const p=visPost();if(p&&!$("feed").hidden)play(p.querySelector("video"))},{passive:true});
 /* feed filter chips: training type uses the 1-5 ratings (3+), body areas and equipment use the card text */
 const exText=e=>[e.n,...e.tags,...e.hidden,e.primary,e.secondary].join(" ").toLowerCase();
@@ -951,25 +964,24 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 FF.splice(1,0,...FF.splice(FF.findIndex(f=>f[0]==="At home"),1));
 $("ff").innerHTML=FF.map(([n])=>`<button type="button" class="${n==="All"?"on":""}" data-ff="${n}" aria-pressed="${n==="All"}">${n}</button>`+(n==="At home"?`<button type="button" class="gear" data-gear="1">My home gear</button>`:"")).join("");
 $("ff").addEventListener("click",e=>{if(e.target.closest("[data-gear]")){homeSheet();return}const b=e.target.closest("[data-ff]");if(!b)return;ff=b.dataset.ff===ff&&ff!=="All"?"All":b.dataset.ff;
-  document.querySelectorAll("#ff button").forEach(x=>{x.classList.toggle("on",x.dataset.ff===ff);x.setAttribute("aria-pressed",x.dataset.ff===ff)});renderFeed()});
+  document.querySelectorAll("#ff button").forEach(x=>{x.classList.toggle("on",x.dataset.ff===ff);x.setAttribute("aria-pressed",x.dataset.ff===ff)});renderFeed();tapOpen(document.querySelector(".post"))});
 function renderFeed(){
   const fn=(FF.find(f=>f[0]===ff)||FF[0])[1];
   const okEx=e=>fn(e.rates,exText(e),e.tags,[e]),okSet=s=>fn(s.rates,[s.n,...s.tags,...s.ex.map(i=>exText(exById[i]))].join(" ").toLowerCase(),[...s.tags,...s.ex.flatMap(i=>exById[i].tags)],s.ex.map(i=>exById[i]));
   const items=shuffle(mode==="ex"?EX.filter(okEx).map(e=>({k:"ex:"+e.id,v:e.id,t:e.n,by:SRC[e.c][0],line:`${rx(e)}${e.load?` · ${e.load} lb`:""}`,tags:eqTags(e),from:setOf(e.id)}))
     :SETS.filter(okSet).map(s=>({k:"set:"+s.id,v:s.id,t:s.n,by:SRC[s.c][0],line:s.ex.map(i=>exById[i].n).join(" · "),tags:s.tags,count:s.ex.length})));
-  $("feed").innerHTML=items.map((it,i)=>`<article class="post">${vid(it.v,`preload="${i<2?"auto":"metadata"}"`)}
-    <div class="shade"></div>${i===0?'<div class="swipe" style="top:calc(118px + env(safe-area-inset-top,0px))">Swipe up for more ↑</div>':""}
+  $("feed").innerHTML=items.map((it,i)=>`<article class="post"><div class="stage">${vid(it.v,`preload="${i<2?"auto":"metadata"}"`)}</div>
     <div class="txt">${it.count?`<span class="kind">SET · ${it.count} EXERCISES</span>`:""}<div class="by">@${esc(it.by)}${it.from?` · part of ${esc(it.from.n)}`:""}</div><h2>${esc(it.t)}</h2>
     <p class="ex">${esc(it.line)}</p><div class="pills">${it.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>
     <div class="acts"><button type="button" class="add" data-add="${it.k}"></button><button type="button" class="info" data-info="${it.k}">Details</button></div></div></article>`).join("")||`<div class="noff"><b>No ${mode==="ex"?"exercises":"sets"} for ${esc(ff)} yet</b><span>Pick another filter, or save more reels.</span></div>`;
   $("feed").scrollTop=0;disarm();
   if(io)io.disconnect();
-  io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector("video");if(!v)return;if(e.isIntersecting&&!$("feed").hidden&&armed)play(v);else if(v)v.pause()}),{threshold:.6});
+  io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector("video");if(!v)return;if(e.isIntersecting&&!$("feed").hidden&&armed&&e.target!==tapped)play(v);else if(v)v.pause()}),{threshold:.6});
   document.querySelectorAll(".post").forEach(p=>io.observe(p));
   refresh();
 }
 $("seg").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||b.dataset.f===mode)return;mode=b.dataset.f;
-  document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b));renderFeed()});
+  document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b));renderFeed();tapOpen(document.querySelector(".post"))});
 
 /* details sheet */
 const rateBlock=r=>`<div class="rate">${R.map((n,i)=>`<span>${n}</span>${meter(r[i])}<span class="v">${r[i]}/5</span>`).join("")}</div>`;
@@ -997,7 +1009,7 @@ function details(k){
   document.querySelectorAll("#feed video").forEach(v=>v.pause());
   const sv=$("sheetBody").querySelector("video[autoplay]");if(sv)play(sv);
 }
-const closeSheet=()=>{$("sheet").hidden=true;$("sheetBody").innerHTML="";if(!$("feed").hidden&&armed){const p=visPost();if(p)play(p.querySelector("video"))}};
+const closeSheet=()=>{$("sheet").hidden=true;$("sheetBody").innerHTML="";if(!$("feed").hidden&&armed){const p=visPost();if(p&&p!==tapped)play(p.querySelector("video"))}};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.id==="x")closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
 document.addEventListener("click",e=>{
@@ -1623,7 +1635,7 @@ function initBody(){
 /* tabs */
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.v==="feed"&&!$("feed").hidden){renderFeed();return}
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
-  ["feed","search","add","today","stats"].forEach(v=>$(v).hidden=v!==b.dataset.v);$("seg").hidden=b.dataset.v!=="feed";
+  ["feed","search","add","today","stats"].forEach(v=>$(v).hidden=v!==b.dataset.v);tapBar();
   document.querySelectorAll("video").forEach(v=>v.pause());
   if(b.dataset.v==="feed")disarm();
   if(b.dataset.v==="search")search();if(b.dataset.v==="add")renderAdd();if(b.dataset.v==="today")renderToday();if(b.dataset.v==="stats")renderStats()});
@@ -1633,7 +1645,7 @@ renderFeed();
 const igThumb=c=>`<span class="igt"><iframe src="${igEmbed(c)}" loading="lazy" scrolling="no" tabindex="-1" title="Instagram preview"></iframe></span>`;
 const goTab=v=>{if(v!=="add"){document.querySelector(`nav [data-v="${v}"]`).click();return}
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v==="search"));
-  ["feed","search","add","today","stats"].forEach(k=>$(k).hidden=k!=="add");$("seg").hidden=true;
+  ["feed","search","add","today","stats"].forEach(k=>$(k).hidden=k!=="add");tapBar();
   document.querySelectorAll("video").forEach(x=>x.pause());renderAdd();$("add").scrollTop=0};
 document.addEventListener("click",e=>{if(e.target.closest("#openAdd")){e.preventDefault();goTab("add")}else if(e.target.closest("#addBack"))goTab("search")});
 const addMsg=t=>{const m=$("addMsg");if(m)m.textContent=t||""};
