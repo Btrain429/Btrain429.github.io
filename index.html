@@ -170,6 +170,26 @@ button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offs
 .dl{display:grid;gap:6px;margin-top:10px}
 .dl>span{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
 .dl img{width:60px;height:80px;border-radius:8px;object-fit:cover;flex:none;background:#000}
+.pickv{display:flex;flex-direction:column;height:calc(var(--th,600px) - 32px);min-height:440px}
+.pickv .ask{font-size:min(23px,6vw);line-height:1.15;margin:8px 0 12px}
+.pickt{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pickv .days{flex:1;min-height:0;display:flex;gap:10px;margin:0 -16px;padding:0 16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.pickv .days::-webkit-scrollbar{display:none}
+.dsl{flex:0 0 calc(100% - 24px);min-width:0;display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always}
+.dsl .dt{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px;border-radius:20px;touch-action:pan-x pan-y}
+.dsl .dh{display:block;flex:none}.dsl .dh b{font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.dsl .dl{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:8px;margin:12px 0}
+.dsl .dl>span{min-height:0;gap:12px;font-size:16px;font-weight:600}
+.dsl .dl img{height:100%;width:auto;aspect-ratio:3/4;max-width:40%}.dsl .dl .igt{max-height:100%}
+.dgo{flex:none;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:var(--go);font-weight:700}
+.dt .dgo{color:#fff;font-size:17px}
+.dsl .histb{flex:none;margin-top:8px}
+.dots{display:flex;justify-content:center;flex:none;margin-top:4px}
+.dots button{width:32px;height:32px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dots i{width:8px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--soft) 45%,var(--bg));transition:width .2s,background .2s}.dots .on i{width:22px;background:var(--go)}
+.pickv .hint2{margin:2px 0 0;flex:none}.pickt .histb{display:block;width:auto;margin:0;min-height:40px;font-size:14px}
+@media(max-height:660px){.pickv>.hint2{display:none}.pickv{min-height:380px}.dsl .dt{padding:12px 14px}.dsl .dl{gap:4px;margin:8px 0}.dgo{min-height:48px}}
+.yes{display:block;width:100%;min-height:58px;margin-top:16px;border:0;border-radius:16px;background:#c62f2f;color:#fff;font:700 17px Inter,sans-serif;cursor:pointer}
 .addrow{display:block;width:calc(100% - 28px);margin:12px 14px 0;min-height:52px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
 .addp{border-top:1px solid var(--line);background:var(--fill)}
 .endw .addp{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:6px 0 10px}
@@ -1354,7 +1374,47 @@ const addPanel=()=>{const ids=todayEx(),rest=EX.filter(e=>!ids.includes(e.id));
   return `<div class="addp" id="addp"><div class="ah"><b>Add an exercise</b><button type="button" class="rm" id="closeAdd">Done</button></div>
   ${rest.length?rest.map(e=>`<div class="pl"><button type="button" class="open" data-info="ex:${e.id}">${thumb(e.id)}</button><div><b>${esc(e.n)}</b><span>${rx(e)}</span></div><button type="button" class="x addx" data-addex="${e.id}" aria-label="Add ${esc(e.n)}">+</button></div>`).join(""):`<p class="soft" style="padding:12px 14px;margin:0">Every saved exercise is already in today's list.</p>`}</div>`};
 const undoBar=()=>undo?`<p class="undo" id="undoBar">Removed ${esc(exById[undo.id].n)}. <button type="button" id="undo">Undo</button></p>`:"";
+/* the day picker is one card at a time; dayI is the card he is on */
+let dayI=0;
+function dayDots(){document.querySelectorAll("#dots button").forEach((b,i)=>{b.classList.toggle("on",i===dayI);b.setAttribute("aria-current",i===dayI)})}
+function daySync(){const R=$("days");if(!R)return;const S=[...R.children],at=i=>S[i].offsetLeft-S[0].offsetLeft;
+  dayI=Math.min(dayI,S.length-1);R.scrollLeft=at(dayI);dayDots();
+  R.addEventListener("scroll",()=>{const x=R.scrollLeft,end=x+R.clientWidth>=R.scrollWidth-2;let b=0;S.forEach((_,i)=>{if(Math.abs(at(i)-x)<Math.abs(at(b)-x))b=i});if(end)b=S.length-1;if(b!==dayI){dayI=b;dayDots()}},{passive:true});
+  $("dots").addEventListener("click",e=>{const b=e.target.closest("button");if(b)R.scrollTo({left:at(+b.dataset.dot),behavior:"smooth"})})}
+const todayRoom=()=>$("today").style.setProperty("--th",$("today").clientHeight+"px");
+addEventListener("resize",()=>{if(!$("today").hidden)todayRoom()});
+/* back to "What do you want to do today?" with nothing left over; the numbers he used stay as next time's start */
+function freshDay(){restStop();list=[];day=null;undo=null;adding=false;demos.clear();st2={mode:"plan",start:0,sum:null};saveSt();save();refresh();$("today").scrollTop=0}
+function leaveDone(){dayI=0;freshDay()}
+function askOver(){const live=st2.mode==="active",n=live?todayEx().flatMap(getLog).filter(s=>s.d).length:0,d=curDay();
+  $("sheetBody").innerHTML=`<h3>Start over?</h3><p class="soft">Are you sure? This clears ${d?esc(d.n):"today's workout"} and takes you back to pick again.${live?` Your workout is still running${n?`, and the ${n===1?"set":n+" sets"} you ticked won't be saved`:""}.`:""}</p>
+  <button type="button" class="yes" id="overYes">Yes, start over</button><button type="button" class="next" id="overNo">No, keep my workout</button>`;
+  $("sheet").hidden=false;$("sheetBody").scrollTop=0;$("overNo").focus({preventScroll:true})}
+function goBack(){if(st2.mode==="done")leaveDone();else if(todayEx().length||st2.mode==="active")askOver()}
+/* Android's back swipe: while a workout is on Today there is one extra history entry, so back asks instead of closing the app */
+let bkOn=!!(history.state&&history.state.fit),bkSkip=false;
+const bkNeed=()=>st2.mode!=="plan"||list.length>0;
+function bkSync(){try{if(bkNeed()&&!bkOn){history.pushState({fit:1},"");bkOn=true}else if(!bkNeed()&&bkOn&&!bkSkip){bkSkip=true;history.back()}}catch(e){}}
+addEventListener("popstate",()=>{if(history.state&&history.state.fit)return;bkOn=false;
+  if(bkSkip){bkSkip=false;bkSync();return}
+  if(!$("sheet").hidden)closeSheet();
+  else if($("today").hidden){if(bkNeed())document.querySelector('nav button[data-v="today"]').click()}
+  else goBack();
+  bkSync()});
+/* swipe right anywhere on the workout (not on a drag number) does the same */
+function initSwipe(){let s=null;const T=$("today"),B=$("todayBody");
+  const end=go=>{if(!s)return;const was=s;s=null;if(!was.on)return;B.style.transition="transform .2s ease";B.style.transform="";setTimeout(()=>{B.style.transition=""},220);if(go&&was.dx>80)goBack()};
+  T.addEventListener("touchstart",e=>{end(false);if(e.touches.length!==1||!bkNeed()||e.target.closest(".stp,input,[data-dr],[data-gn]"))return;const t=e.touches[0];s={x:t.clientX,y:t.clientY,dx:0,on:false}},{passive:true});
+  T.addEventListener("touchmove",e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+    if(!s.on){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(dx<=0||dx<Math.abs(dy)*1.5||!e.cancelable){s=null;return}s.on=true}
+    if(e.cancelable)e.preventDefault();s.dx=dx;B.style.transform=`translateX(${Math.max(0,dx)*.6}px)`},{passive:false});
+  T.addEventListener("touchend",()=>end(true));T.addEventListener("touchcancel",()=>end(false));
+  $("sheetBody").addEventListener("click",e=>{if(e.target.id==="overNo")closeSheet();if(e.target.id==="overYes"){closeSheet();const f=B.firstElementChild;if(f)f.classList.add("fadeout");setTimeout(freshDay,280)}})}
+/* a finished workout doesn't linger: an hour later the app opens on the day picker again */
+const staleDone=()=>{if(st2.mode==="done"&&!(st2.sum&&Date.now()-st2.start-st2.sum.ms<36e5))leaveDone()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)staleDone()});
 function renderToday(){
+  todayRoom();bkSync();
   if(RT&&st2.mode!=="active"){clearInterval(RT.iv);RT=null;hush();wake(false)}
   clearInterval(tick);if(runIO){runIO.disconnect();runIO=null}
   const B=$("todayBody");
@@ -1364,7 +1424,7 @@ function renderToday(){
     B.innerHTML=`<div class="recap"><div class="rtop"><p class="rk">Workout done ✓</p><span>${new Date(W?W.t:Date.now()).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}</span></div><h1>${esc(W&&W.name||"Workout")}</h1>
     ${W?`<div class="rcl">${W.ex.map(x=>`<div class="rci">${recapSets(x,recs.includes(x.n))}</div>`).join("")}</div>`:""}
     <div class="sumg"><div><b>${mmss(m.ms)}</b><span>time</span></div><div><b>${m.done}/${m.total}</b><span>sets done</span></div><div><b>${!T.reps&&T.hold?mmss(T.hold*1000):T.reps}</b><span>${!T.reps&&T.hold?"held":"reps"}</span></div><div><b>${T.vol.toLocaleString()}</b><span>lb lifted</span></div></div></div>
-    ${W?recBox(m.hi):""}<p class="soft" style="margin-top:14px">${m.ex} exercise${m.ex===1?"":"s"} logged. Saved to your history. Your numbers are the starting point for next time.</p><button type="button" class="big" id="newday">Back to Today</button>${histBtn()}`;fitRecap();return}
+    ${W?recBox(m.hi):""}<p class="soft" style="margin-top:14px">${m.ex} exercise${m.ex===1?"":"s"} logged. Saved to your history. Your numbers are the starting point for next time.</p><button type="button" class="big" id="newday">Done</button>${histBtn()}`;fitRecap();return}
   if(st2.mode==="active"){
     const ids=todayEx(),n=ids.length;
     B.innerHTML=`<div class="live"><div><b>Workout in progress</b><span id="clock">${mmss(Date.now()-st2.start)}</span></div>${ids.some(i=>exById[i].timed)?`<button type="button" class="rm" id="rtchip" aria-expanded="false" aria-label="Change the time per move">${secT(exById[ids.find(i=>exById[i].timed)].sec)} each</button>`:""}<button type="button" class="rm" id="cancel">Cancel</button>${ids.some(i=>exById[i].routine)?`<div class="rtbar" id="rtbar"></div>`:""}${ids.filter(i=>exById[i].timed).map(i=>`<div class="rttop" id="rttop" hidden>${rtTime(i)}</div>`).join("")}${ids.some(restSets)?`<div class="rest" id="rest"></div>`:""}</div>${undoBar()}`+
@@ -1380,12 +1440,12 @@ function renderToday(){
   $("today").classList.remove("running");
   if(st2.mode!=="plan"){st2.mode="plan";saveSt()}
   const d=curDay(),ids=todayEx();
-  if(!ids.length){B.innerHTML=`<div class="fadein"><h1>Today</h1>${dateLine()}
-   <h2 class="ask">What do you want to do today?</h2>
-   <div class="days">${DAYS.map(x=>`<button type="button" class="dt${d&&d.id===x.id?" on":""}" data-pick="${x.id}" aria-pressed="${!!(d&&d.id===x.id)}"><span class="dh"><b>${esc(x.n.replace(" day",""))}</b><span>${x.ex.length} exercises · ${mins(x.ex)} min</span><i>${d&&d.id===x.id?"✓ Picked":"Pick"}</i></span><span class="dl">${x.ex.map(id=>`<span>${thumb(id)}${esc(exById[id].n)}</span>`).join("")}</span></button>${x.home?`<button type="button" class="rm histb" data-gear="1">${HOME.eq.length?"My home equipment: "+HOME.eq.map(q=>EQL[q].replace(/, step or bench/,"")).join(", "):"Set up your home equipment (right now: no equipment)"}</button>`:""}`).join("")}</div>
-   <p class="soft hint2">New picks every day.</p>
-   <p class="soft hint2">Or add exercises from Feed or Search.</p>${undoBar()}${histBtn()}</div>`;return}
-  B.innerHTML=`<div class="fadein"><div class="th"><div><h1>${d?esc(d.n):"Today's workout"}</h1><p class="soft" style="margin:0">${ids.length} exercise${ids.length>1?"s":""} · about <span id="planMins">${mins(ids)}</span> minutes</p></div><button type="button" class="rm" id="clearw">Start over</button></div>
+  if(!ids.length){B.innerHTML=`<div class="fadein pickv"><div class="pickt">${dateLine()}${histBtn()}</div>
+   <h1 class="ask">What do you want to do today?</h1>
+   <div class="days" id="days">${DAYS.map(x=>{const n=esc(x.n.replace(" day",""));return `<div class="dsl"><button type="button" class="dt" data-pick="${x.id}"><span class="dh"><b>${n}</b><span>${x.ex.length} exercises · ${mins(x.ex)} min</span></span><span class="dl">${x.ex.map(id=>`<span>${thumb(id)}${esc(exById[id].n)}</span>`).join("")}</span><span class="dgo">Pick ${x.home?"at home":n}</span></button>${x.home?`<button type="button" class="rm histb" data-gear="1">${HOME.eq.length?"My home equipment: "+HOME.eq.map(q=>EQL[q].replace(/, step or bench/,"")).join(", "):"Set up your home equipment"}</button>`:""}</div>`}).join("")}</div>
+   <div class="dots" id="dots">${DAYS.map((x,i)=>`<button type="button" data-dot="${i}" aria-label="${esc(x.n)}"><i></i></button>`).join("")}</div>
+   <p class="soft hint2">New picks every day. Or add from Feed or Search.</p>${undoBar()}</div>`;daySync();return}
+  B.innerHTML=`<div class="fadein"><button type="button" class="hback" id="clearw">‹ Back</button><div class="th"><div><h1>${d?esc(d.n):"Today's workout"}</h1><p class="soft" style="margin:0">${ids.length} exercise${ids.length>1?"s":""} · about <span id="planMins">${mins(ids)}</span> minutes</p></div></div>
    ${d&&d.avg<3?`<p class="warn">Your saved reels are light on ${esc(d.q)} moves, so this day uses the closest matches.</p>`:""}
    ${undoBar()}
    <p class="plh">Set your sets, reps and weight here before you start. Drag a number or tap it to type.</p>
@@ -1413,7 +1473,7 @@ $("today").addEventListener("click",e=>{
   if(e.target.id==="undo"&&undo){list.splice(Math.min(undo.i,list.length),0,"ex:"+undo.id);undo=null;save();keep(()=>refresh());return}
   const pk=e.target.closest("[data-pick]");if(pk){e.stopPropagation();pk.classList.add("on");const f=$("todayBody").firstElementChild;if(f)f.classList.add("fadeout");
     setTimeout(()=>{pickDay(pk.dataset.pick);$("today").scrollTo({top:0})},280);return}
-  if(e.target.id==="clearw"){const f=$("todayBody").firstElementChild;if(f)f.classList.add("fadeout");setTimeout(()=>{list=[];day=null;undo=null;save();refresh();$("today").scrollTo({top:0})},280);return}
+  if(e.target.id==="clearw"){askOver();return}
   const nx=e.target.closest("[data-next]");if(nx){$("step-"+nx.dataset.next).scrollIntoView({behavior:"smooth",block:"start"});return}
   if(e.target.id==="openHist"){openHist();return}
   if(e.target.closest("[data-gear]")){homeSheet();return}
@@ -1449,8 +1509,9 @@ $("today").addEventListener("click",e=>{
      HIST.push(sess);saveHist()}
     const hi=HIST.length-1;
     st2={mode:"done",start:st2.start,sum:{ms:Date.now()-st2.start,done:d.length,total:all.length,reps:d.reduce((a,s)=>a+(s.r||0),0),vol:d.reduce((a,s)=>a+(s.r||0)*(s.l||0),0),hi,ex:ids.filter(id=>getLog(id).some(s=>s.d)).length}};
-    saveSt();renderToday();$("today").scrollTo({top:0});return}
-  if(e.target.id==="newday"){st2={mode:"plan",start:0,sum:null};saveSt();todayEx().forEach(id=>getLog(id).forEach(s=>s.d=false));save();renderToday();return}
+    ids.forEach(id=>getLog(id).forEach(s=>{s.d=false;delete s.t;if(s.st)s.st=[]}));list=[];day=null;demos.clear();save();
+    saveSt();refresh();$("today").scrollTo({top:0});return}
+  if(e.target.id==="newday"){leaveDone();return}
 });
 let hold,rep,drag=null;
 const stopHold=()=>{clearTimeout(hold);clearInterval(rep)};
@@ -1633,13 +1694,13 @@ function initBody(){
  const showQ=()=>{el.innerHTML=`“${esc(Q[qi][0])}” <b>${esc(Q[qi][1])}</b>`};showQ();
  setInterval(()=>{if(document.hidden)return;el.classList.add("fade");setTimeout(()=>{qi=(qi+1)%Q.length;showQ();el.classList.remove("fade")},500)},9000)}
 /* tabs */
-document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.v==="feed"&&!$("feed").hidden){renderFeed();return}
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(st2.mode==="done"&&!$("today").hidden)leaveDone();if(b.dataset.v==="feed"&&!$("feed").hidden){renderFeed();return}
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
   ["feed","search","add","today","stats"].forEach(v=>$(v).hidden=v!==b.dataset.v);tapBar();
   document.querySelectorAll("video").forEach(v=>v.pause());
   if(b.dataset.v==="feed")disarm();
   if(b.dataset.v==="search")search();if(b.dataset.v==="add")renderAdd();if(b.dataset.v==="today")renderToday();if(b.dataset.v==="stats")renderStats()});
-initHome();initHistUI();initStats();initBody();if(st2.mode==="active"&&st2.rest&&!st2.rest.over&&!st2.rest.paused)restRun();
+if(st2.mode==="done"&&list.length){list=[];day=null;save()}staleDone();initSwipe();initHome();initHistUI();initStats();initBody();if(st2.mode==="active"&&st2.rest&&!st2.rest.over&&!st2.rest.paused)restRun();
 renderFeed();
 /* ---------- Add tab, share target, review sheet ---------- */
 const igThumb=c=>`<span class="igt"><iframe src="${igEmbed(c)}" loading="lazy" scrolling="no" tabindex="-1" title="Instagram preview"></iframe></span>`;
