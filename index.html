@@ -384,6 +384,10 @@ button:focus-visible,.val:focus-visible{outline:3px solid var(--go);outline-offs
 .plq button{min-width:56px}
 .pkb{display:flex;gap:6px}
 .setupc{display:block;width:100%;margin:10px 0 0;padding:12px 16px;border-radius:16px;border:1.5px solid var(--go);background:color-mix(in srgb,var(--go) 10%,var(--bg));color:var(--ink);font:700 16px Inter,sans-serif;text-align:left;cursor:pointer}.setupc span{display:block;font-weight:500;font-size:13px;color:var(--soft);margin-top:2px}
+.wu{margin-top:8px}.wu small{opacity:.7}.wus{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wus button{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit}
+.wus button.d{text-decoration:line-through;opacity:.55}
+.prog .dl{margin:0 0 4px;color:#b45309}
 /* imports */
 .igbox{width:100%;height:100%;display:flex;justify-content:center;background:#000}
 .post:not(.tapd) .igbox iframe{pointer-events:none}
@@ -1299,7 +1303,7 @@ const goalK=()=>PLAN.goal==="size"?"size":"athletic";
 function planCard([ref,role]){const g=goalK(),[sets,lo,hi,rest,u]=SCI[g][role];
   if(ref.startsWith("r:")){const e=exById[ref.slice(2)];if(!e)return null;e.rest=rest;return e.id}
   const x=PLI[ref];if(!x)return null;const unit=u||"reps";
-  const c={...(exById["lib-"+x.i]||libCard(x)),sets,reps:hi,u:unit,range:[lo,hi],rest,plan:1,why:PWHY[g]};
+  const c={...(exById["lib-"+x.i]||libCard(x)),sets,reps:hi,u:unit,range:[lo,hi],rest,plan:1,why:PWHY[g],role};if(deloadWk()){c.sets=Math.ceil(sets/2);c.deload=1}else delete c.deload;
   c.cue=`${sets} sets of ${lo} to ${hi}${unit==="sec"?" s":""}, ${g==="size"?"last reps hard (0 to 2 left in the tank)":"stop 1 or 2 reps before failure"}. When every set reaches ${hi}, add weight next time. Rest ${rest>=120?rest/60+" min":rest+" s"}.`;
   exById[c.id]=c;return c.id}
 const planHist=()=>{try{return JSON.parse(localStorage.getItem("workout-history-v1"))||[]}catch(e){return []}};
@@ -1317,7 +1321,7 @@ function plyoDay(){const ex=[],pool=EX.filter(e=>!e.routine&&(PLAN.where!=="home
   return {id:"plyo",n:"Plyo and hips day",q:"plyometric and hip",ex,avg:5,plyo:true}}
 /* which card comes first: lifting until this week's lifting days are done, then plyo and hips */
 const planDays=()=>{if(!PLAN.setup)return [];const L=liftDay(),P=plyoDay(),lw=weekCount(/^Lift [ABC]$/),pw=weekCount(/^Plyo and hips/);
-  L.week=lw>=PLAN.lift?"This week's lifting is done":`Lifting day ${lw+1} of ${PLAN.lift} this week`;
+  L.week=(lw>=PLAN.lift?"This week's lifting is done":`Lifting day ${lw+1} of ${PLAN.lift} this week`)+(deloadWk()?" · Deload week":` · Week ${planWeek()} of 6`);
   P.week=PLAN.extra?(pw>=PLAN.extra?"This week's plyo days are done":`Plyo day ${pw+1} of ${PLAN.extra} this week`):"";
   return !PLAN.extra?[L]:lw>=PLAN.lift&&pw<PLAN.extra?[P,L]:[L,P]};
 /* setup questions: asked in the app, changeable any time from "My week" */
@@ -1335,11 +1339,55 @@ function planSheet(){planDraft={...PLAN};const D=planDraft;
 function planChanged(){buildDays();if(!$("today").hidden&&!todayEx().length){dayI=0;renderToday()}}
 document.addEventListener("click",e=>{
   const q=e.target.closest("[data-plq]");if(q&&planDraft){const [k,v]=q.dataset.plq.split("|");planDraft[k]=isNaN(+v)?v:+v;q.parentNode.querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b===q);b.setAttribute("aria-pressed",b===q)});return}
-  if(e.target.closest("[data-plsave]")&&planDraft){Object.assign(PLAN,planDraft,{setup:true});planDraft=null;savePlan();closeSheet();planChanged();return}
+  if(e.target.closest("[data-plsave]")&&planDraft){Object.assign(PLAN,planDraft,{setup:true,start:PLAN.start||Date.now()});planDraft=null;savePlan();closeSheet();planChanged();return}
   if(e.target.closest("[data-plset]")){e.stopPropagation();planSheet();return}
   const w=e.target.closest("[data-plwhere]");if(w){e.stopPropagation();PLAN.where=w.dataset.plwhere;savePlan();buildDays();renderToday();return}},true);
 const planBtn=()=>`<button type="button" class="rm histb" data-plset="1">My week</button>`;
 const planCtl=x=>x.lift?`<div class="tog plw">${[["gym","Gym"],["home","Home"]].map(([v,t])=>`<button type="button" class="${x.where===v?"on":""}" data-plwhere="${v}" aria-pressed="${x.where===v}">${t}</button>`).join("")}<span>${esc(x.week||"")}</span></div>`:x.plyo&&x.week?`<p class="plwk">${esc(x.week)}</p>`:"";
+
+/* plan progression (phase 2): double progression through each plan exercise's rep range.
+   Below the top: same weight, +1 rep a set. Every set at the top: add weight (+10 lb lower-body barbell, +5 upper or next dumbbell), back to the bottom.
+   Two sessions in a row under the bottom at the same weight: drop 10%. Every 6th week from setup is a deload: half the sets, no increase.
+   Main barbell lifts get warm-up sets (not counted). */
+const DAYMS=864e5;if(PLAN.setup&&!PLAN.start){PLAN.start=Date.now();savePlan()}
+const planWeek=()=>PLAN.start?Math.floor((Date.now()-PLAN.start)/(7*DAYMS))+1:1;
+function deloadWk(){return PLAN.setup&&planWeek()%6===0}
+const r5=v=>Math.round(v/5)*5;
+const lowerRe=/squat|deadlift|hip thrust|lunge|split|leg press|glute bridge/i;
+function planLasts(id,n){const H=planHist(),out=[];for(let i=H.length-1;i>=0&&out.length<n;i--){const x=(H[i].ex||[]).find(y=>y.id===id);if(x&&x.sets&&x.sets.length)out.push({...x,t:H[i].t})}return out}
+function nextWeight(e,w){const q=(e.eq||[]).find(k=>k==="db"||k==="kb");
+  if(q){const ws=((typeof HOME!=="undefined"&&HOME.w&&HOME.w[q])||[]).slice().sort((a,b)=>a-b),up=ws.find(v=>v>w);if(up)return up;return w+5}
+  return w+(lowerRe.test(e.n)&&(e.eq||[]).includes("bb")?10:5)}
+function planTarget(id){const e=exById[id],[lo,hi]=e.range,sec=e.u==="sec",sets=e.sets,dl=!!e.deload,L=planLasts(id,2),x=L[0];
+  if(!x)return {sets,r:lo,l:null,first:true,msg:`First time: pick a weight you can do for ${lo} to ${hi}${sec?" s":" reps"} with 1 or 2 left in the tank. Next time the app moves you up from there.`};
+  const reps=x.sets.map(s=>+s.r||0),w=Math.max(0,...x.sets.map(s=>+s.l||0)),mn=Math.min(...reps),top=reps.length>=2&&mn>=hi;
+  const unit=sec?" s":"";
+  if(dl)return {sets,r:Math.min(hi,Math.max(lo,mn)),l:w,msg:`Deload week (every 6th week): half the sets at the same weight, so joints and tendons catch up. No weight jump this week.`};
+  if(top){if(sec)return {sets,r:hi+5,l:w,msg:`You held ${hi} s on every set, the top of the range. Hold ${hi+5} s, or move to a harder version.`};
+    if(!w&&!e.load)return {sets,r:hi,l:0,msg:`You hit ${hi} on every set, the top of the range. Add weight (a dumbbell or vest) or lower slowly for 3 s each rep, then build back up from ${lo}.`};
+    const nw=nextWeight(e,w);return {sets,r:lo,l:nw,up:true,msg:`Every set hit ${hi}, the top of the range, so go up to ${nw} lb and start again at ${lo} reps.`}}
+  if(mn<lo){const y=L[1],yw=y?Math.max(0,...y.sets.map(s=>+s.l||0)):-1,ymn=y?Math.min(...y.sets.map(s=>+s.r||0)):99;
+    if(w>0&&y&&yw===w&&ymn<lo){const nw=Math.max(5,r5(w*.9));return {sets,r:lo,l:nw,msg:`Two sessions in a row under ${lo}${unit} at ${w} lb, so drop 10% to ${nw} lb and build back up.`}}
+    return {sets,r:lo,l:w,msg:`Stay${w?` at ${w} lb`:""} and get every set to at least ${lo}${unit}. If you miss again next time, the weight drops 10%.`}}
+  const nr=Math.min(hi,mn+(sec?5:1));return {sets,r:nr,l:w,msg:`Same weight${w?` (${w} lb)`:""}, aim for ${nr}${unit} on every set. When every set reaches ${hi}${unit}, the weight goes up.`}}
+/* warm-up sets for barbell main lifts: empty bar x 10, then about 50% x 5, 70% x 3, 85% x 1 */
+function warmups(id,l){const e=exById[id];if(!e||!(e.role==="m"||e.role==="d")||!(e.eq||[]).includes("bb")||!(l>=75))return [];
+  const out=[[45,10]];[[.5,5],[.7,3],[.85,1]].forEach(([p,r])=>{const v=r5(l*p);if(v>out[out.length-1][0]&&v<l)out.push([v,r])});return out}
+const wuDone=new Set();
+function wuBox(id,l){const W=warmups(id,l);if(!W.length)return "";
+  return `<div class="wu"><b>Warm-up first</b> <small>(not counted)</small><div class="wus">${W.map(([v,r],i)=>`<button type="button" class="${wuDone.has(id+"|"+i)?"d":""}" data-wu="${id}|${i}" aria-pressed="${wuDone.has(id+"|"+i)}">${v} lb × ${r}</button>`).join("")}</div></div>`}
+function planTip(id,btn){const e=exById[id],T=planTarget(id),x=planLasts(id,1)[0],L=getLog(id),started=L.some(s=>s.d);
+  const tgt=`${T.sets} × ${T.r}${e.u==="sec"?" s":""}${T.l?` at ${T.l} lb`:""}`;
+  const same=L.length===T.sets&&L.every(s=>s.r===T.r&&(T.l==null||s.l===T.l));
+  const b=btn&&!started&&!same?`<button type="button" class="pbtn" data-plprog="${id}">Use ${tgt}</button>`:"";
+  const wl=T.l!=null?T.l:Math.max(0,...L.map(s=>+s.l||0));
+  return `<div class="prog">${e.deload?`<p class="dl"><b>Deload week</b></p>`:""}<p>${x?`<b>Last time (${ago(x.t)}):</b> ${setsLine(x)}. `:""}${T.msg}${T.first?"":` <b>Today: ${tgt}.</b>`}</p>${b}${wuBox(id,wl)}</div>`}
+/* put today's targets into the set rows when a lifting day is picked (only if nothing is ticked yet) */
+function planApply(id){const e=exById[id];if(!e||!e.range)return;const T=planTarget(id),L=getLog(id);if(L.some(s=>s.d))return;
+  const l=T.l!=null?T.l:(L[0]?L[0].l:0);logs[id]=Array.from({length:T.sets},()=>({r:T.r,l,d:false}))}
+document.addEventListener("click",ev=>{
+  const p=ev.target.closest("[data-plprog]");if(p){ev.stopPropagation();const id=p.dataset.plprog;planApply(id);save();const y=$("today").scrollTop;renderToday();$("today").scrollTop=y;return}
+  const w=ev.target.closest("[data-wu]");if(w){ev.stopPropagation();const k=w.dataset.wu,on=!wuDone.has(k);on?wuDone.add(k):wuDone.delete(k);w.classList.toggle("d",on);w.setAttribute("aria-pressed",on);return}},true);
 
 let DAYS=[],dayById={};
 function buildDays(){DAYS=[...planDays(),mkDay("power","Power day","power",r=>r[5],5),mkDay("speed","Speed day","speed",r=>r[4],5),
@@ -1389,7 +1437,7 @@ addEventListener("resize",fitRecap);if(document.fonts&&document.fonts.ready)docu
 const setsLine=x=>{if(x.steps!=null)return `${x.steps} of ${x.total} moves${x.sec?`, ${secT(x.sec)} each`:""}`;const reps=x.sets.map(s=>s.r),u=x.u==="sec"?" s":"",w=Math.max(0,...x.sets.map(s=>s.l||0));
   return `${new Set(reps).size===1?`${x.sets.length} × ${reps[0]}${u}`:`${reps.join(", ")}${u}`}${w?` at ${w} lb`:""}`};
 /* progression: double progression. Hit every set at the target, then add weight (or reps/seconds for bodyweight). */
-function progTip(id,btn=true){const e=exById[id],x=lastOf(id);
+function progTip(id,btn=true){const e=exById[id];if(e&&e.range&&!e.custom&&!e.routine)return planTip(id,btn);const x=lastOf(id);
   if(!x)return e.routine?`<div class="prog"><p><b>First time.</b> Go through the moves in order. Next time you'll see how far you got.</p></div>`:`<div class="prog"><p><b>First time.</b> Start with the suggested numbers. Next time you'll see how to progress.</p></div>`;
   if(e.routine)return `<div class="prog"><p><b>Last time (${ago(x.t)}):</b> ${x.steps} of ${x.total} moves${x.sec?`, ${secT(x.sec)} each`:""}${x.ms>=60000?` in ${Math.round(x.ms/60000)} min`:""}. ${x.steps<x.total?"Try to get through every move today.":"You finished it all, so try a longer time per move or less rest."}</p></div>`;
   if(e.custom||x.vals)return `<div class="prog"><p><b>Last time (${ago(x.t)}):</b> ${valsLine(x.vals||[])}. Try a little more on one of these today.</p></div>`;
@@ -1470,7 +1518,7 @@ const sugEx=()=>day?dayEx||dayById[day].ex:[];
 let adding=false,undo=null;
 function pickDay(id){const oldK=sugEx().map(i=>"ex:"+i);
   if(day===id){list=list.filter(k=>!oldK.includes(k));day=null}
-  else{const nk=dayById[id].ex.map(i=>"ex:"+i);list=[...nk,...list.filter(k=>!oldK.includes(k)&&!nk.includes(k))];day=id;dayEx=[...dayById[id].ex]}
+  else{const nk=dayById[id].ex.map(i=>"ex:"+i);list=[...nk,...list.filter(k=>!oldK.includes(k)&&!nk.includes(k))];day=id;dayEx=[...dayById[id].ex];if(dayById[id].lift)dayEx.forEach(planApply)}
   save();refresh()}
 function rmEx(id){const i=list.indexOf("ex:"+id);if(i<0)return;list.splice(i,1);undo={id,i};
   if(st2.mode==="plan"&&sugEx().includes(id)){FAV.rm[id]=[...(FAV.rm[id]||[]),Date.now()].slice(-10);undo.rm=true;saveFav()}
